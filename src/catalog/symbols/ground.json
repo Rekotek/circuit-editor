@@ -1,0 +1,44 @@
+{
+  "id": "ground",
+  "version": 1,
+  "name": { "ru": "Земля", "lv": "Zeme" },
+  "synonyms": ["заземление", "общий провод", "минус", "GND", "zemējums"],
+  "prefix": null,
+  "defaultValue": null,
+  "netName": "GND",
+  "approval": "approved",
+  "gost": "ГОСТ 2.721",
+  "source": "docs/CATALOG.md §2: цепь GND, без обозначения",
+  "graphics": [
+    { "kind": "line", "from": { "x": 0, "y": 0 }, "to": { "x": 0, "y": 500 }, "role": "pin" },
+    {
+      "kind": "line",
+      "from": { "x": -500, "y": 500 },
+      "to": { "x": 500, "y": 500 },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": { "x": -300, "y": 700 },
+      "to": { "x": 300, "y": 700 },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": { "x": -100, "y": 900 },
+      "to": { "x": 100, "y": 900 },
+      "role": "outline"
+    }
+  ],
+  "pins": [
+    {
+      "id": "gnd",
+      "name": "GND",
+      "at": { "x": 0, "y": 0 },
+      "dir": "up",
+      "number": null,
+      "power": true
+    }
+  ],
+  "labels": { "designator": null, "value": null }
+}

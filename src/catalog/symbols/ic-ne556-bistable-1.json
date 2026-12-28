@@ -1,0 +1,458 @@
+{
+  "id": "ic-ne556-bistable-1",
+  "version": 5,
+  "name": {
+    "ru": "NE556 таймер (половина, триггер)",
+    "lv": "Taimeris NE556 (puse, bistabilais)"
+  },
+  "synonyms": [
+    "556",
+    "таймер",
+    "сдвоенный таймер",
+    "NE556",
+    "taimeris",
+    "timer",
+    "DA",
+    "половина",
+    "триггер",
+    "бистабильный",
+    "bistable"
+  ],
+  "prefix": "DA",
+  "defaultValue": "NE556",
+  "netName": null,
+  "unit": {
+    "chip": "NE556",
+    "n": 1,
+    "of": 2,
+    "kind": "timer-bistable"
+  },
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/ne556.pdf",
+  "graphics": [
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -2500,
+          "y": 650
+        },
+        {
+          "x": -2500,
+          "y": -2000
+        },
+        {
+          "x": 2500,
+          "y": -2000
+        },
+        {
+          "x": 2500,
+          "y": 2250
+        },
+        {
+          "x": -2500,
+          "y": 2250
+        },
+        {
+          "x": -2500,
+          "y": 850
+        }
+      ],
+      "closed": false,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -3000,
+        "y": -750
+      },
+      "to": {
+        "x": -2500,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2380,
+        "y": -750
+      },
+      "text": "TRIG",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2750,
+        "y": -820
+      },
+      "text": "6",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -3000,
+        "y": 750
+      },
+      "to": {
+        "x": -2600,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": -2500,
+        "y": 750
+      },
+      "r": 100,
+      "role": "thick",
+      "fill": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2280,
+        "y": 750
+      },
+      "text": "~RES",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2800,
+        "y": 620
+      },
+      "text": "4",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 3000,
+        "y": -750
+      },
+      "to": {
+        "x": 2500,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2380,
+        "y": -750
+      },
+      "text": "OUT",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2750,
+        "y": -820
+      },
+      "text": "5",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 3000,
+        "y": 750
+      },
+      "to": {
+        "x": 2500,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2380,
+        "y": 750
+      },
+      "text": "DIS",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2750,
+        "y": 680
+      },
+      "text": "1",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2500
+      },
+      "to": {
+        "x": 0,
+        "y": -2000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": -1880
+      },
+      "text": "VCC",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": -2250
+      },
+      "text": "14",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1250,
+        "y": 2750
+      },
+      "to": {
+        "x": -1250,
+        "y": 2250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 2130
+      },
+      "text": "GND",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1180,
+        "y": 2500
+      },
+      "text": "7",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 2750
+      },
+      "to": {
+        "x": 0,
+        "y": 2250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": 2130
+      },
+      "text": "THRES",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": 2500
+      },
+      "text": "2",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1250,
+        "y": 2750
+      },
+      "to": {
+        "x": 1250,
+        "y": 2250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": 2130
+      },
+      "text": "CONT",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1320,
+        "y": 2500
+      },
+      "text": "3",
+      "side": "right",
+      "small": true,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "trig",
+      "name": "TRIG",
+      "at": {
+        "x": -3000,
+        "y": -750
+      },
+      "dir": "left",
+      "number": "6",
+      "power": false,
+      "alt": ["1TRIG"]
+    },
+    {
+      "id": "res",
+      "name": "~RES",
+      "at": {
+        "x": -3000,
+        "y": 750
+      },
+      "dir": "left",
+      "number": "4",
+      "power": false,
+      "alt": ["1RESET", "RESET"]
+    },
+    {
+      "id": "out",
+      "name": "OUT",
+      "at": {
+        "x": 3000,
+        "y": -750
+      },
+      "dir": "right",
+      "number": "5",
+      "power": false,
+      "alt": ["1OUT"]
+    },
+    {
+      "id": "dis",
+      "name": "DIS",
+      "at": {
+        "x": 3000,
+        "y": 750
+      },
+      "dir": "right",
+      "number": "1",
+      "power": false,
+      "alt": ["1DISCH", "DISCH"]
+    },
+    {
+      "id": "vcc",
+      "name": "VCC",
+      "at": {
+        "x": 0,
+        "y": -2500
+      },
+      "dir": "up",
+      "number": "14",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "gnd",
+      "name": "GND",
+      "at": {
+        "x": -1250,
+        "y": 2750
+      },
+      "dir": "down",
+      "number": "7",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "thres",
+      "name": "THRES",
+      "at": {
+        "x": 0,
+        "y": 2750
+      },
+      "dir": "down",
+      "number": "2",
+      "power": false,
+      "alt": ["1THRES"]
+    },
+    {
+      "id": "cont",
+      "name": "CONT",
+      "at": {
+        "x": 1250,
+        "y": 2750
+      },
+      "dir": "down",
+      "number": "3",
+      "power": false,
+      "alt": ["1CONT"]
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 2750,
+      "y": -2650
+    },
+    "value": {
+      "x": 50,
+      "y": 150
+    },
+    "valueInside": true
+  },
+  "valueIsMarking": true
+}

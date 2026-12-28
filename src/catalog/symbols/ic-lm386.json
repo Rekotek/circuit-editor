@@ -1,0 +1,356 @@
+{
+  "id": "ic-lm386",
+  "version": 2,
+  "name": {
+    "ru": "LM386 усилитель (усиление до 200)",
+    "lv": "Pastiprinātājs LM386 (pastiprinājums līdz 200)"
+  },
+  "synonyms": [
+    "386",
+    "LM386",
+    "усилитель",
+    "УНЧ",
+    "звук",
+    "динамик",
+    "операционный",
+    "pastiprinātājs",
+    "amplifier",
+    "DA"
+  ],
+  "prefix": "DA",
+  "defaultValue": "LM386",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.759 (треугольник — по выбору автора)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/lm386.pdf",
+  "graphics": [
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -1750,
+          "y": -1750
+        },
+        {
+          "x": 1750,
+          "y": 0
+        },
+        {
+          "x": -1750,
+          "y": 1750
+        }
+      ],
+      "closed": true,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2000
+      },
+      "to": {
+        "x": 0,
+        "y": -875
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": -1750
+      },
+      "text": "1",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2250,
+        "y": -500
+      },
+      "to": {
+        "x": -1750,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2000,
+        "y": -570
+      },
+      "text": "2",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2250,
+        "y": 500
+      },
+      "to": {
+        "x": -1750,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2000,
+        "y": 430
+      },
+      "text": "3",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 2000
+      },
+      "to": {
+        "x": -750,
+        "y": 1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -680,
+        "y": 1750
+      },
+      "text": "4",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2250,
+        "y": 0
+      },
+      "to": {
+        "x": 1750,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2000,
+        "y": -70
+      },
+      "text": "5",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": -2000
+      },
+      "to": {
+        "x": -750,
+        "y": -1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -680,
+        "y": -1750
+      },
+      "text": "6",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": 2000
+      },
+      "to": {
+        "x": 750,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 820,
+        "y": 1750
+      },
+      "text": "7",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": -2000
+      },
+      "to": {
+        "x": 750,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 820,
+        "y": -1750
+      },
+      "text": "8",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -1500,
+        "y": -500
+      },
+      "text": "−"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -1500,
+        "y": 500
+      },
+      "text": "+"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "GAIN",
+      "at": {
+        "x": 0,
+        "y": -2000
+      },
+      "dir": "up",
+      "number": "1",
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "2",
+      "name": "−IN",
+      "at": {
+        "x": -2250,
+        "y": -500
+      },
+      "dir": "left",
+      "number": "2",
+      "power": false,
+      "alt": ["-INPUT", "−INPUT"]
+    },
+    {
+      "id": "3",
+      "name": "+IN",
+      "at": {
+        "x": -2250,
+        "y": 500
+      },
+      "dir": "left",
+      "number": "3",
+      "power": false,
+      "alt": ["+INPUT"]
+    },
+    {
+      "id": "4",
+      "name": "GND",
+      "at": {
+        "x": -750,
+        "y": 2000
+      },
+      "dir": "down",
+      "number": "4",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "5",
+      "name": "OUT",
+      "at": {
+        "x": 2250,
+        "y": 0
+      },
+      "dir": "right",
+      "number": "5",
+      "power": false,
+      "alt": ["VOUT"]
+    },
+    {
+      "id": "6",
+      "name": "VS",
+      "at": {
+        "x": -750,
+        "y": -2000
+      },
+      "dir": "up",
+      "number": "6",
+      "power": true,
+      "alt": ["VCC", "V+"]
+    },
+    {
+      "id": "7",
+      "name": "BYP",
+      "at": {
+        "x": 750,
+        "y": 2000
+      },
+      "dir": "down",
+      "number": "7",
+      "power": false,
+      "alt": ["BYPASS"]
+    },
+    {
+      "id": "8",
+      "name": "GAIN",
+      "at": {
+        "x": 750,
+        "y": -2000
+      },
+      "dir": "up",
+      "number": "8",
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 1250,
+      "y": -750
+    },
+    "value": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "valueIsMarking": true
+}

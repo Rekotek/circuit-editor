@@ -1,0 +1,133 @@
+{
+  "id": "switch-spdt-center",
+  "version": 1,
+  "name": {
+    "ru": "Переключатель с нейтральным положением",
+    "lv": "Pārslēdzējs ar neitrālu stāvokli"
+  },
+  "synonyms": [
+    "переключатель",
+    "нейтраль",
+    "среднее положение",
+    "ON-OFF-ON",
+    "SPDT",
+    "pārslēdzējs",
+    "SA"
+  ],
+  "prefix": "SA",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.755",
+  "source": "docs/CATALOG.md §2: перекидной контакт с нейтральным (средним) положением — по рисунку автора (2026-11-23): короткий штрих между контактами a и b",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -250,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -250,
+        "y": 0
+      },
+      "to": {
+        "x": 400,
+        "y": -650
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -500
+      },
+      "to": {
+        "x": 1000,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 0
+      },
+      "to": {
+        "x": 500,
+        "y": 0
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 500
+      },
+      "to": {
+        "x": 1000,
+        "y": 500
+      },
+      "role": "pin"
+    }
+  ],
+  "pins": [
+    {
+      "id": "com",
+      "name": "com",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "a",
+      "name": "a",
+      "at": {
+        "x": 1000,
+        "y": -500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "at": {
+        "x": 1000,
+        "y": 500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -1000
+    },
+    "value": {
+      "x": 0,
+      "y": 900
+    }
+  }
+}

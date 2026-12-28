@@ -1,0 +1,167 @@
+{
+  "id": "ldr",
+  "version": 2,
+  "name": {
+    "ru": "Фоторезистор",
+    "lv": "Fotorezistors"
+  },
+  "synonyms": ["фоторезистор", "датчик света", "LDR", "fotorezistors", "R"],
+  "prefix": "R",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.730",
+  "source": "docs/CATALOG.md §2: резистор в круге, стрелки света снаружи (ГОСТ 2.730; рисунок автора, 2026-11-23)",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "rect",
+      "x": -500,
+      "y": -200,
+      "w": 1000,
+      "h": 400,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 500,
+        "y": 0
+      },
+      "to": {
+        "x": 1000,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": 0
+      },
+      "r": 650,
+      "role": "outline",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -800,
+        "y": -1150
+      },
+      "to": {
+        "x": -400,
+        "y": -575
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -400,
+        "y": -575
+      },
+      "to": {
+        "x": -556,
+        "y": -665
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -400,
+        "y": -575
+      },
+      "to": {
+        "x": -431,
+        "y": -752
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -400,
+        "y": -1250
+      },
+      "to": {
+        "x": 0,
+        "y": -675
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -675
+      },
+      "to": {
+        "x": -156,
+        "y": -765
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -675
+      },
+      "to": {
+        "x": -31,
+        "y": -852
+      },
+      "role": "arrow"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": {
+        "x": 1000,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 850,
+      "y": -600
+    },
+    "value": {
+      "x": 0,
+      "y": 850
+    }
+  }
+}

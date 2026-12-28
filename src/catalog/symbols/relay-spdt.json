@@ -1,0 +1,204 @@
+{
+  "id": "relay-spdt",
+  "version": 1,
+  "name": {
+    "ru": "Реле",
+    "lv": "Relejs"
+  },
+  "synonyms": ["реле", "relay", "relejs", "K"],
+  "prefix": "K",
+  "defaultValue": "5 В",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.756, ГОСТ 2.755",
+  "source": "docs/CATALOG.md §2: обмотка-прямоугольник и перекидной контакт в одном символе, связь штриховой линией",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": -750
+      },
+      "to": {
+        "x": -750,
+        "y": -300
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "rect",
+      "x": -1250,
+      "y": -300,
+      "w": 1000,
+      "h": 600,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 300
+      },
+      "to": {
+        "x": -750,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1000,
+        "y": 750
+      },
+      "to": {
+        "x": 1000,
+        "y": 250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1000,
+        "y": 250
+      },
+      "to": {
+        "x": 725,
+        "y": -300
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": -750
+      },
+      "to": {
+        "x": 750,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1250,
+        "y": -750
+      },
+      "to": {
+        "x": 1250,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -250,
+        "y": 0
+      },
+      "to": {
+        "x": 875,
+        "y": 0
+      },
+      "role": "thin",
+      "dash": [100, 75]
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 690,
+        "y": -500
+      },
+      "text": "НЗ",
+      "side": "left",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1310,
+        "y": -500
+      },
+      "text": "НР",
+      "side": "right",
+      "small": true,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "coil1",
+      "name": "coil1",
+      "at": {
+        "x": -750,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "coil2",
+      "name": "coil2",
+      "at": {
+        "x": -750,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "com",
+      "name": "com",
+      "at": {
+        "x": 1000,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "no",
+      "name": "no",
+      "at": {
+        "x": 1250,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "nc",
+      "name": "nc",
+      "at": {
+        "x": 750,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": -1450,
+      "y": -250
+    },
+    "value": {
+      "x": -200,
+      "y": 500
+    }
+  }
+}

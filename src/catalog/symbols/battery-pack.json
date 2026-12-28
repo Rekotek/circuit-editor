@@ -1,0 +1,154 @@
+{
+  "id": "battery-pack",
+  "version": 2,
+  "name": {
+    "ru": "Батарейный блок",
+    "lv": "Bateriju bloks"
+  },
+  "synonyms": ["батарея", "батарейка", "baterija", "GB"],
+  "prefix": "GB",
+  "defaultValue": "4,5 В",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.768",
+  "source": "docs/CATALOG.md §2: две пары пластин, длинная тонкая — плюс, короткая толстая — минус; между элементами — пунктир (автор, 2026-11-22)",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": -500
+      },
+      "to": {
+        "x": -500,
+        "y": 500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -300,
+        "y": -250
+      },
+      "to": {
+        "x": -300,
+        "y": 250
+      },
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -300,
+        "y": 0
+      },
+      "to": {
+        "x": 300,
+        "y": 0
+      },
+      "role": "pin",
+      "dash": [100, 100]
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 300,
+        "y": -500
+      },
+      "to": {
+        "x": 300,
+        "y": 500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 500,
+        "y": -250
+      },
+      "to": {
+        "x": 500,
+        "y": 250
+      },
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 500,
+        "y": 0
+      },
+      "to": {
+        "x": 1000,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -750,
+        "y": -400
+      },
+      "text": "+"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 750,
+        "y": -400
+      },
+      "text": "−"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": {
+        "x": 1000,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -900
+    },
+    "value": {
+      "x": 0,
+      "y": 750
+    }
+  }
+}

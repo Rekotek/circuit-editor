@@ -1,0 +1,48 @@
+{
+  "id": "lamp",
+  "version": 1,
+  "name": { "ru": "Лампочка", "lv": "Spuldze" },
+  "synonyms": ["лампа", "лампа накаливания", "spuldze", "HL", "EL"],
+  "prefix": "HL",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.732",
+  "source": "docs/CATALOG.md §2: круг с крестом; обозначение HL по умолчанию (CATALOG §6, вопрос 2)",
+  "graphics": [
+    { "kind": "line", "from": { "x": -1000, "y": 0 }, "to": { "x": -500, "y": 0 }, "role": "pin" },
+    { "kind": "circle", "center": { "x": 0, "y": 0 }, "r": 500, "role": "outline", "fill": false },
+    {
+      "kind": "line",
+      "from": { "x": -354, "y": -354 },
+      "to": { "x": 354, "y": 354 },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": { "x": -354, "y": 354 },
+      "to": { "x": 354, "y": -354 },
+      "role": "outline"
+    },
+    { "kind": "line", "from": { "x": 500, "y": 0 }, "to": { "x": 1000, "y": 0 }, "role": "pin" }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": { "x": -1000, "y": 0 },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": { "x": 1000, "y": 0 },
+      "dir": "right",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": { "designator": { "x": 0, "y": -750 }, "value": { "x": 0, "y": 750 } }
+}

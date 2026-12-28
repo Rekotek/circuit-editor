@@ -1,0 +1,62 @@
+{
+  "id": "power-label",
+  "version": 2,
+  "name": {
+    "ru": "Питание",
+    "lv": "Barošana"
+  },
+  "synonyms": ["плюс", "VCC", "+4.5V", "+5V", "питание", "barošana"],
+  "prefix": null,
+  "defaultValue": "+4.5V",
+  "netName": null,
+  "approval": "approved",
+  "gost": "—",
+  "source": "docs/CATALOG.md §2: метка, текст = имя цепи",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -300,
+        "y": -500
+      },
+      "to": {
+        "x": 300,
+        "y": -500
+      },
+      "role": "outline"
+    }
+  ],
+  "pins": [
+    {
+      "id": "p",
+      "name": "p",
+      "at": {
+        "x": 0,
+        "y": 0
+      },
+      "dir": "down",
+      "number": null,
+      "power": true
+    }
+  ],
+  "labels": {
+    "designator": null,
+    "value": {
+      "x": 0,
+      "y": -650
+    }
+  },
+  "netFromValue": true
+}

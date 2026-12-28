@@ -1,0 +1,117 @@
+{
+  "id": "cell",
+  "version": 1,
+  "name": {
+    "ru": "Элемент питания",
+    "lv": "Elements"
+  },
+  "synonyms": ["батарейка", "элемент", "пальчиковая", "AA", "baterija", "GB"],
+  "prefix": "GB",
+  "defaultValue": "1,5 В",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.768",
+  "source": "docs/CATALOG.md §2: одна пара пластин",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": 0
+      },
+      "to": {
+        "x": -100,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -100,
+        "y": -500
+      },
+      "to": {
+        "x": -100,
+        "y": 500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 100,
+        "y": -250
+      },
+      "to": {
+        "x": 100,
+        "y": 250
+      },
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 100,
+        "y": 0
+      },
+      "to": {
+        "x": 500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -350,
+        "y": -400
+      },
+      "text": "+"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 350,
+        "y": -400
+      },
+      "text": "−"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": {
+        "x": -500,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": {
+        "x": 500,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -900
+    },
+    "value": {
+      "x": 0,
+      "y": 750
+    }
+  }
+}

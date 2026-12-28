@@ -1,0 +1,724 @@
+{
+  "id": "ic-cd40106",
+  "version": 1,
+  "name": {
+    "ru": "Шесть инверторов-триггеров Шмитта CD40106",
+    "lv": "Seši Šmita invertori CD40106"
+  },
+  "synonyms": ["40106", "инвертор", "триггер Шмитта", "Шмитт", "CD40106", "invertors", "DD"],
+  "prefix": "DD",
+  "defaultValue": "CD40106",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/cd40106b.pdf",
+  "graphics": [
+    {
+      "kind": "rect",
+      "x": -1000,
+      "y": -2500,
+      "w": 2000,
+      "h": 5000,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -1250
+      },
+      "to": {
+        "x": -1000,
+        "y": -1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -1250
+      },
+      "text": "1A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -1320
+      },
+      "text": "1",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -750
+      },
+      "to": {
+        "x": -1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -750
+      },
+      "text": "2A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -820
+      },
+      "text": "3",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -250
+      },
+      "to": {
+        "x": -1000,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -250
+      },
+      "text": "3A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -320
+      },
+      "text": "5",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 250
+      },
+      "to": {
+        "x": -1000,
+        "y": 250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 250
+      },
+      "text": "4A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 180
+      },
+      "text": "9",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 750
+      },
+      "to": {
+        "x": -1000,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 750
+      },
+      "text": "5A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 680
+      },
+      "text": "11",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 1250
+      },
+      "to": {
+        "x": -1000,
+        "y": 1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 1250
+      },
+      "text": "6A",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 1180
+      },
+      "text": "13",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": -1250
+      },
+      "to": {
+        "x": 1000,
+        "y": -1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": -1250
+      },
+      "text": "1Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": -1320
+      },
+      "text": "2",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": -750
+      },
+      "to": {
+        "x": 1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": -750
+      },
+      "text": "2Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": -820
+      },
+      "text": "4",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": -250
+      },
+      "to": {
+        "x": 1000,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": -250
+      },
+      "text": "3Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": -320
+      },
+      "text": "6",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": 250
+      },
+      "to": {
+        "x": 1000,
+        "y": 250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": 250
+      },
+      "text": "4Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": 180
+      },
+      "text": "8",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": 750
+      },
+      "to": {
+        "x": 1000,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": 750
+      },
+      "text": "5Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": 680
+      },
+      "text": "10",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": 1250
+      },
+      "to": {
+        "x": 1000,
+        "y": 1250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": 1250
+      },
+      "text": "6Y",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": 1180
+      },
+      "text": "12",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": -3000
+      },
+      "to": {
+        "x": -500,
+        "y": -2500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -500,
+        "y": -2380
+      },
+      "text": "VDD",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -430,
+        "y": -2750
+      },
+      "text": "14",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 3000
+      },
+      "to": {
+        "x": 0,
+        "y": 2500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": 2380
+      },
+      "text": "VSS",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": 2750
+      },
+      "text": "7",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -250,
+          "y": 100
+        },
+        {
+          "x": 100,
+          "y": 100
+        },
+        {
+          "x": 100,
+          "y": -100
+        },
+        {
+          "x": 250,
+          "y": -100
+        }
+      ],
+      "closed": false,
+      "role": "thin"
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -100,
+          "y": 100
+        },
+        {
+          "x": -100,
+          "y": -100
+        },
+        {
+          "x": 100,
+          "y": -100
+        }
+      ],
+      "closed": false,
+      "role": "thin"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1A",
+      "at": {
+        "x": -1500,
+        "y": -1250
+      },
+      "dir": "left",
+      "number": "1",
+      "power": false,
+      "alt": ["A"]
+    },
+    {
+      "id": "3",
+      "name": "2A",
+      "at": {
+        "x": -1500,
+        "y": -750
+      },
+      "dir": "left",
+      "number": "3",
+      "power": false,
+      "alt": ["B"]
+    },
+    {
+      "id": "5",
+      "name": "3A",
+      "at": {
+        "x": -1500,
+        "y": -250
+      },
+      "dir": "left",
+      "number": "5",
+      "power": false,
+      "alt": ["C"]
+    },
+    {
+      "id": "9",
+      "name": "4A",
+      "at": {
+        "x": -1500,
+        "y": 250
+      },
+      "dir": "left",
+      "number": "9",
+      "power": false,
+      "alt": ["D"]
+    },
+    {
+      "id": "11",
+      "name": "5A",
+      "at": {
+        "x": -1500,
+        "y": 750
+      },
+      "dir": "left",
+      "number": "11",
+      "power": false,
+      "alt": ["E"]
+    },
+    {
+      "id": "13",
+      "name": "6A",
+      "at": {
+        "x": -1500,
+        "y": 1250
+      },
+      "dir": "left",
+      "number": "13",
+      "power": false,
+      "alt": ["F"]
+    },
+    {
+      "id": "2",
+      "name": "1Y",
+      "at": {
+        "x": 1500,
+        "y": -1250
+      },
+      "dir": "right",
+      "number": "2",
+      "power": false,
+      "alt": ["G"]
+    },
+    {
+      "id": "4",
+      "name": "2Y",
+      "at": {
+        "x": 1500,
+        "y": -750
+      },
+      "dir": "right",
+      "number": "4",
+      "power": false,
+      "alt": ["H"]
+    },
+    {
+      "id": "6",
+      "name": "3Y",
+      "at": {
+        "x": 1500,
+        "y": -250
+      },
+      "dir": "right",
+      "number": "6",
+      "power": false,
+      "alt": ["I"]
+    },
+    {
+      "id": "8",
+      "name": "4Y",
+      "at": {
+        "x": 1500,
+        "y": 250
+      },
+      "dir": "right",
+      "number": "8",
+      "power": false,
+      "alt": ["J"]
+    },
+    {
+      "id": "10",
+      "name": "5Y",
+      "at": {
+        "x": 1500,
+        "y": 750
+      },
+      "dir": "right",
+      "number": "10",
+      "power": false,
+      "alt": ["K"]
+    },
+    {
+      "id": "12",
+      "name": "6Y",
+      "at": {
+        "x": 1500,
+        "y": 1250
+      },
+      "dir": "right",
+      "number": "12",
+      "power": false,
+      "alt": ["L"]
+    },
+    {
+      "id": "14",
+      "name": "VDD",
+      "at": {
+        "x": -500,
+        "y": -3000
+      },
+      "dir": "up",
+      "number": "14",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "7",
+      "name": "VSS",
+      "at": {
+        "x": 0,
+        "y": 3000
+      },
+      "dir": "down",
+      "number": "7",
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 250,
+      "y": -3150
+    },
+    "value": {
+      "x": 750,
+      "y": -2650
+    }
+  },
+  "valueIsMarking": true
+}

@@ -1,0 +1,407 @@
+{
+  "id": "ic-attiny85",
+  "version": 2,
+  "name": {
+    "ru": "Микроконтроллер ATtiny85",
+    "lv": "Mikrokontrolleris ATtiny85"
+  },
+  "synonyms": ["tiny85", "тини", "микроконтроллер", "AVR", "ATtiny", "mikrokontrolleris", "DD"],
+  "prefix": "DD",
+  "defaultValue": "ATtiny85",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf",
+  "graphics": [
+    {
+      "kind": "rect",
+      "x": -2000,
+      "y": -2250,
+      "w": 4000,
+      "h": 4500,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -2500,
+        "y": -1000
+      },
+      "to": {
+        "x": -2000,
+        "y": -1000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1880,
+        "y": -1000
+      },
+      "text": "PB5 / ~RESET",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -2250,
+        "y": -1070
+      },
+      "text": "1",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2500,
+        "y": -1000
+      },
+      "to": {
+        "x": 2000,
+        "y": -1000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1880,
+        "y": -1000
+      },
+      "text": "PB0",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2250,
+        "y": -1070
+      },
+      "text": "5",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2500,
+        "y": -500
+      },
+      "to": {
+        "x": 2000,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1880,
+        "y": -500
+      },
+      "text": "PB1",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2250,
+        "y": -570
+      },
+      "text": "6",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2500,
+        "y": 0
+      },
+      "to": {
+        "x": 2000,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1880,
+        "y": 0
+      },
+      "text": "PB2",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2250,
+        "y": -70
+      },
+      "text": "7",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2500,
+        "y": 500
+      },
+      "to": {
+        "x": 2000,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1880,
+        "y": 500
+      },
+      "text": "PB3",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2250,
+        "y": 430
+      },
+      "text": "2",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 2500,
+        "y": 1000
+      },
+      "to": {
+        "x": 2000,
+        "y": 1000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1880,
+        "y": 1000
+      },
+      "text": "PB4",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 2250,
+        "y": 930
+      },
+      "text": "3",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -2750
+      },
+      "to": {
+        "x": 0,
+        "y": -2250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": -2130
+      },
+      "text": "VCC",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": -2500
+      },
+      "text": "8",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 2750
+      },
+      "to": {
+        "x": 0,
+        "y": 2250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": 2130
+      },
+      "text": "GND",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": 2500
+      },
+      "text": "4",
+      "side": "right",
+      "small": true,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "PB5 / ~RESET",
+      "at": {
+        "x": -2500,
+        "y": -1000
+      },
+      "dir": "left",
+      "number": "1",
+      "power": false,
+      "alt": ["ADC0", "PCINT5"]
+    },
+    {
+      "id": "5",
+      "name": "PB0",
+      "at": {
+        "x": 2500,
+        "y": -1000
+      },
+      "dir": "right",
+      "number": "5",
+      "power": false,
+      "alt": ["MOSI", "SDA", "AIN0", "OC0A", "AREF", "PCINT0"]
+    },
+    {
+      "id": "6",
+      "name": "PB1",
+      "at": {
+        "x": 2500,
+        "y": -500
+      },
+      "dir": "right",
+      "number": "6",
+      "power": false,
+      "alt": ["MISO", "AIN1", "OC0B", "OC1A", "PCINT1"]
+    },
+    {
+      "id": "7",
+      "name": "PB2",
+      "at": {
+        "x": 2500,
+        "y": 0
+      },
+      "dir": "right",
+      "number": "7",
+      "power": false,
+      "alt": ["SCK", "SCL", "ADC1", "INT0", "PCINT2"]
+    },
+    {
+      "id": "2",
+      "name": "PB3",
+      "at": {
+        "x": 2500,
+        "y": 500
+      },
+      "dir": "right",
+      "number": "2",
+      "power": false,
+      "alt": ["ADC3", "XTAL1", "PCINT3"]
+    },
+    {
+      "id": "3",
+      "name": "PB4",
+      "at": {
+        "x": 2500,
+        "y": 1000
+      },
+      "dir": "right",
+      "number": "3",
+      "power": false,
+      "alt": ["ADC2", "XTAL2", "PCINT4"]
+    },
+    {
+      "id": "8",
+      "name": "VCC",
+      "at": {
+        "x": 0,
+        "y": -2750
+      },
+      "dir": "up",
+      "number": "8",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "4",
+      "name": "GND",
+      "at": {
+        "x": 0,
+        "y": 2750
+      },
+      "dir": "down",
+      "number": "4",
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 2250,
+      "y": -2900
+    },
+    "value": {
+      "x": 700,
+      "y": 0
+    },
+    "valueInside": true
+  },
+  "valueIsMarking": true
+}

@@ -1,0 +1,381 @@
+{
+  "id": "led-rgb-ca",
+  "version": 1,
+  "name": {
+    "ru": "RGB-светодиод, общий анод",
+    "lv": "RGB gaismas diode, kopīgs anods"
+  },
+  "synonyms": ["RGB", "светодиод", "трёхцветный", "общий анод", "gaismas diode", "VD"],
+  "prefix": "VD",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.730",
+  "source": "docs/CATALOG.md §3: выводы R, G, B, A; порядок ножек не показывается",
+  "graphics": [
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -175,
+          "y": -675
+        },
+        {
+          "x": -175,
+          "y": -325
+        },
+        {
+          "x": 175,
+          "y": -500
+        }
+      ],
+      "closed": true,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 175,
+        "y": -675
+      },
+      "to": {
+        "x": 175,
+        "y": -325
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": -500
+      },
+      "to": {
+        "x": 175,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -175,
+        "y": -500
+      },
+      "to": {
+        "x": -450,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 500,
+        "y": -560
+      },
+      "text": "R",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -175,
+          "y": -175
+        },
+        {
+          "x": -175,
+          "y": 175
+        },
+        {
+          "x": 175,
+          "y": 0
+        }
+      ],
+      "closed": true,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 175,
+        "y": -175
+      },
+      "to": {
+        "x": 175,
+        "y": 175
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": 0
+      },
+      "to": {
+        "x": 175,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -175,
+        "y": 0
+      },
+      "to": {
+        "x": -450,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 500,
+        "y": -60
+      },
+      "text": "G",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -175,
+          "y": 325
+        },
+        {
+          "x": -175,
+          "y": 675
+        },
+        {
+          "x": 175,
+          "y": 500
+        }
+      ],
+      "closed": true,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 175,
+        "y": 325
+      },
+      "to": {
+        "x": 175,
+        "y": 675
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 750,
+        "y": 500
+      },
+      "to": {
+        "x": 175,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -175,
+        "y": 500
+      },
+      "to": {
+        "x": -450,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 500,
+        "y": 440
+      },
+      "text": "B",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -450,
+        "y": -500
+      },
+      "to": {
+        "x": -450,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": -450,
+        "y": 0
+      },
+      "r": 60,
+      "role": "outline",
+      "fill": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -450,
+        "y": 0
+      },
+      "to": {
+        "x": -750,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -50,
+        "y": -800
+      },
+      "to": {
+        "x": 150,
+        "y": -1000
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -1000
+      },
+      "to": {
+        "x": 88,
+        "y": -831
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -1000
+      },
+      "to": {
+        "x": -19,
+        "y": -938
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -800
+      },
+      "to": {
+        "x": 350,
+        "y": -1000
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 350,
+        "y": -1000
+      },
+      "to": {
+        "x": 288,
+        "y": -831
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 350,
+        "y": -1000
+      },
+      "to": {
+        "x": 181,
+        "y": -938
+      },
+      "role": "arrow"
+    }
+  ],
+  "pins": [
+    {
+      "id": "R",
+      "name": "R",
+      "at": {
+        "x": 750,
+        "y": -500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "G",
+      "name": "G",
+      "at": {
+        "x": 750,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "B",
+      "name": "B",
+      "at": {
+        "x": 750,
+        "y": 500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "A",
+      "name": "A",
+      "at": {
+        "x": -750,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": -900,
+      "y": -550
+    },
+    "value": {
+      "x": 0,
+      "y": 800
+    }
+  }
+}

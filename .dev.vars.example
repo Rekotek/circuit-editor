@@ -1,0 +1,3 @@
+# Local development only. Copied to .dev.vars (not committed) by scripts/local-setup.ts.
+# No variables are needed: sign in locally as `author` with the password `ecde-local`
+# (scripts/password-sql.ts, LOCAL_AUTHOR_PASSWORD), set by scripts/local-setup.ts.

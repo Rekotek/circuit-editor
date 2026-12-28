@@ -1,0 +1,178 @@
+{
+  "id": "led",
+  "version": 2,
+  "name": {
+    "ru": "Светодиод",
+    "lv": "Gaismas diode"
+  },
+  "synonyms": ["светодиод", "LED", "VD", "gaismas diode"],
+  "prefix": "VD",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.730",
+  "source": "docs/CATALOG.md §3: длинная ножка — анод; две стрелки излучения",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 0
+      },
+      "to": {
+        "x": -250,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -250,
+          "y": -250
+        },
+        {
+          "x": -250,
+          "y": 250
+        },
+        {
+          "x": 250,
+          "y": 0
+        }
+      ],
+      "closed": true,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": -250
+      },
+      "to": {
+        "x": 250,
+        "y": 250
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 0
+      },
+      "to": {
+        "x": 750,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -50,
+        "y": -350
+      },
+      "to": {
+        "x": 150,
+        "y": -550
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -550
+      },
+      "to": {
+        "x": 9,
+        "y": -499
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -550
+      },
+      "to": {
+        "x": 99,
+        "y": -409
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 150,
+        "y": -350
+      },
+      "to": {
+        "x": 350,
+        "y": -550
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 350,
+        "y": -550
+      },
+      "to": {
+        "x": 209,
+        "y": -499
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 350,
+        "y": -550
+      },
+      "to": {
+        "x": 299,
+        "y": -409
+      },
+      "role": "arrow"
+    }
+  ],
+  "pins": [
+    {
+      "id": "A",
+      "name": "A",
+      "at": {
+        "x": -750,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "K",
+      "name": "K",
+      "at": {
+        "x": 750,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -700
+    },
+    "value": {
+      "x": 0,
+      "y": 400
+    }
+  }
+}

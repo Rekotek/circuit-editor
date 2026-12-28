@@ -1,0 +1,99 @@
+{
+  "id": "cap",
+  "version": 1,
+  "name": {
+    "ru": "Конденсатор",
+    "lv": "Kondensators"
+  },
+  "synonyms": ["ёмкость", "C", "kapacitāte"],
+  "prefix": "C",
+  "defaultValue": "100н",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.728",
+  "source": "docs/CATALOG.md §2; обкладки 8 мм, зазор 1,5 мм — подобрано по сетке",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": 0
+      },
+      "to": {
+        "x": -75,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -75,
+        "y": -400
+      },
+      "to": {
+        "x": -75,
+        "y": 400
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 75,
+        "y": -400
+      },
+      "to": {
+        "x": 75,
+        "y": 400
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 75,
+        "y": 0
+      },
+      "to": {
+        "x": 500,
+        "y": 0
+      },
+      "role": "pin"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": {
+        "x": -500,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": {
+        "x": 500,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -550
+    },
+    "value": {
+      "x": 0,
+      "y": 550
+    }
+  }
+}

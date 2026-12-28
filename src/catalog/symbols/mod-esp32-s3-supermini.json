@@ -1,0 +1,668 @@
+{
+  "id": "mod-esp32-s3-supermini",
+  "version": 1,
+  "name": {
+    "ru": "ESP32-S3 SuperMini",
+    "lv": "ESP32-S3 SuperMini"
+  },
+  "synonyms": ["ESP32", "ESP", "есп", "S3", "supermini", "микроконтроллер", "wifi", "A"],
+  "prefix": "A",
+  "defaultValue": "ESP32-S3 SuperMini",
+  "netName": null,
+  "approval": "approved",
+  "gost": "—",
+  "source": "docs/CATALOG.md §5.3; https://espboards.dev/esp32/esp32-s3-super-mini/ (вторичный; сверить с платой)",
+  "graphics": [
+    {
+      "kind": "rect",
+      "x": -1250,
+      "y": -4250,
+      "w": 2500,
+      "h": 8500,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1750,
+        "y": -3000
+      },
+      "to": {
+        "x": -1250,
+        "y": -3000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1130,
+        "y": -3000
+      },
+      "text": "TX",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1750,
+        "y": -2500
+      },
+      "to": {
+        "x": -1250,
+        "y": -2500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1130,
+        "y": -2500
+      },
+      "text": "RX",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -3000
+      },
+      "to": {
+        "x": 1250,
+        "y": -3000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -3000
+      },
+      "text": "GPIO1",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -2500
+      },
+      "to": {
+        "x": 1250,
+        "y": -2500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -2500
+      },
+      "text": "GPIO2",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -2000
+      },
+      "to": {
+        "x": 1250,
+        "y": -2000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -2000
+      },
+      "text": "GPIO3",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -1500
+      },
+      "to": {
+        "x": 1250,
+        "y": -1500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -1500
+      },
+      "text": "GPIO4",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -1000
+      },
+      "to": {
+        "x": 1250,
+        "y": -1000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -1000
+      },
+      "text": "GPIO5",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": -500
+      },
+      "to": {
+        "x": 1250,
+        "y": -500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": -500
+      },
+      "text": "GPIO6",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 0
+      },
+      "to": {
+        "x": 1250,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 0
+      },
+      "text": "GPIO7",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 500
+      },
+      "to": {
+        "x": 1250,
+        "y": 500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 500
+      },
+      "text": "GPIO8",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 1000
+      },
+      "to": {
+        "x": 1250,
+        "y": 1000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 1000
+      },
+      "text": "GPIO9",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 1500
+      },
+      "to": {
+        "x": 1250,
+        "y": 1500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 1500
+      },
+      "text": "GPIO10",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 2000
+      },
+      "to": {
+        "x": 1250,
+        "y": 2000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 2000
+      },
+      "text": "GPIO11",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 2500
+      },
+      "to": {
+        "x": 1250,
+        "y": 2500
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 2500
+      },
+      "text": "GPIO12",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1750,
+        "y": 3000
+      },
+      "to": {
+        "x": 1250,
+        "y": 3000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1130,
+        "y": 3000
+      },
+      "text": "GPIO13",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": -4750
+      },
+      "to": {
+        "x": -750,
+        "y": -4250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -750,
+        "y": -4130
+      },
+      "text": "5V",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": -4750
+      },
+      "to": {
+        "x": 250,
+        "y": -4250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 250,
+        "y": -4130
+      },
+      "text": "3V3",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 4750
+      },
+      "to": {
+        "x": 0,
+        "y": 4250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": 4130
+      },
+      "text": "GND",
+      "side": "up",
+      "small": false,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "TX",
+      "name": "TX",
+      "at": {
+        "x": -1750,
+        "y": -3000
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": ["GPIO43"]
+    },
+    {
+      "id": "RX",
+      "name": "RX",
+      "at": {
+        "x": -1750,
+        "y": -2500
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": ["GPIO44"]
+    },
+    {
+      "id": "GPIO1",
+      "name": "GPIO1",
+      "at": {
+        "x": 1750,
+        "y": -3000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO2",
+      "name": "GPIO2",
+      "at": {
+        "x": 1750,
+        "y": -2500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO3",
+      "name": "GPIO3",
+      "at": {
+        "x": 1750,
+        "y": -2000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO4",
+      "name": "GPIO4",
+      "at": {
+        "x": 1750,
+        "y": -1500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO5",
+      "name": "GPIO5",
+      "at": {
+        "x": 1750,
+        "y": -1000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO6",
+      "name": "GPIO6",
+      "at": {
+        "x": 1750,
+        "y": -500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO7",
+      "name": "GPIO7",
+      "at": {
+        "x": 1750,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO8",
+      "name": "GPIO8",
+      "at": {
+        "x": 1750,
+        "y": 500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO9",
+      "name": "GPIO9",
+      "at": {
+        "x": 1750,
+        "y": 1000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO10",
+      "name": "GPIO10",
+      "at": {
+        "x": 1750,
+        "y": 1500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO11",
+      "name": "GPIO11",
+      "at": {
+        "x": 1750,
+        "y": 2000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO12",
+      "name": "GPIO12",
+      "at": {
+        "x": 1750,
+        "y": 2500
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "GPIO13",
+      "name": "GPIO13",
+      "at": {
+        "x": 1750,
+        "y": 3000
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "5V",
+      "name": "5V",
+      "at": {
+        "x": -750,
+        "y": -4750
+      },
+      "dir": "up",
+      "number": null,
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "3V3",
+      "name": "3V3",
+      "at": {
+        "x": 250,
+        "y": -4750
+      },
+      "dir": "up",
+      "number": null,
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "GND",
+      "name": "GND",
+      "at": {
+        "x": 0,
+        "y": 4750
+      },
+      "dir": "down",
+      "number": null,
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 1750,
+      "y": 4400
+    },
+    "value": {
+      "x": 2250,
+      "y": 4900
+    }
+  },
+  "valueIsMarking": true
+}

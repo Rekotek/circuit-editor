@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ecde",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    // SPA: unknown paths serve index.html; /api/* reaches the Worker first.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ecde",
+      // Remote database, created 2026-11-22 (docs/DEPLOY.md). Local development ignores it.
+      "database_id": "a097ddbb-caf4-4fd8-96aa-b288ce89a9da",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Custom domain (author's choice, 2026-11-22). The Worker's own login guards it (ADR-042).
+  "routes": [{ "pattern": "schemes.scriptorium.cc", "custom_domain": true }],
+  // workers_dev / preview_urls stay off: the site has one address only.
+  "workers_dev": false,
+  "preview_urls": false,
+}

@@ -1,0 +1,107 @@
+{
+  "id": "cap-electrolytic",
+  "version": 1,
+  "name": {
+    "ru": "Электролитический конденсатор",
+    "lv": "Elektrolītiskais kondensators"
+  },
+  "synonyms": ["электролит", "полярный", "C", "elektrolīts"],
+  "prefix": "C",
+  "defaultValue": "100мк",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.728",
+  "source": "docs/CATALOG.md §2: знак «+» у положительной обкладки",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": 0
+      },
+      "to": {
+        "x": -75,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -75,
+        "y": -400
+      },
+      "to": {
+        "x": -75,
+        "y": 400
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 75,
+        "y": -400
+      },
+      "to": {
+        "x": 75,
+        "y": 400
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 75,
+        "y": 0
+      },
+      "to": {
+        "x": 500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -300,
+        "y": -300
+      },
+      "text": "+"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": {
+        "x": -500,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": {
+        "x": 500,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -550
+    },
+    "value": {
+      "x": 0,
+      "y": 550
+    }
+  }
+}

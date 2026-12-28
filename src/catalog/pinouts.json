@@ -1,0 +1,608 @@
+{
+  "chips": {
+    "NE555": {
+      "source": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+      "pins": [
+        {
+          "number": 8,
+          "name": "VCC",
+          "alt": []
+        },
+        {
+          "number": 1,
+          "name": "GND",
+          "alt": []
+        },
+        {
+          "number": 2,
+          "name": "TRIG",
+          "alt": []
+        },
+        {
+          "number": 6,
+          "name": "THRES",
+          "alt": []
+        },
+        {
+          "number": 4,
+          "name": "~RES",
+          "alt": ["RESET"]
+        },
+        {
+          "number": 5,
+          "name": "CONT",
+          "alt": []
+        },
+        {
+          "number": 3,
+          "name": "OUT",
+          "alt": []
+        },
+        {
+          "number": 7,
+          "name": "DIS",
+          "alt": ["DISCH"]
+        }
+      ]
+    },
+    "NE556": {
+      "source": "https://www.ti.com/lit/ds/symlink/ne556.pdf",
+      "pins": [
+        {
+          "number": 1,
+          "name": "DIS",
+          "alt": ["1DISCH", "DISCH"]
+        },
+        {
+          "number": 2,
+          "name": "THRES",
+          "alt": ["1THRES"]
+        },
+        {
+          "number": 3,
+          "name": "CONT",
+          "alt": ["1CONT"]
+        },
+        {
+          "number": 4,
+          "name": "~RES",
+          "alt": ["1RESET", "RESET"]
+        },
+        {
+          "number": 5,
+          "name": "OUT",
+          "alt": ["1OUT"]
+        },
+        {
+          "number": 6,
+          "name": "TRIG",
+          "alt": ["1TRIG"]
+        },
+        {
+          "number": 7,
+          "name": "GND",
+          "alt": []
+        },
+        {
+          "number": 14,
+          "name": "VCC",
+          "alt": []
+        },
+        {
+          "number": 13,
+          "name": "DIS",
+          "alt": ["2DISCH", "DISCH"]
+        },
+        {
+          "number": 12,
+          "name": "THRES",
+          "alt": ["2THRES"]
+        },
+        {
+          "number": 11,
+          "name": "CONT",
+          "alt": ["2CONT"]
+        },
+        {
+          "number": 10,
+          "name": "~RES",
+          "alt": ["2RESET", "RESET"]
+        },
+        {
+          "number": 9,
+          "name": "OUT",
+          "alt": ["2OUT"]
+        },
+        {
+          "number": 8,
+          "name": "TRIG",
+          "alt": ["2TRIG"]
+        }
+      ]
+    },
+    "CD4017": {
+      "source": "https://www.ti.com/lit/ds/symlink/cd4017b.pdf",
+      "pins": [
+        {
+          "number": 16,
+          "name": "VDD",
+          "alt": []
+        },
+        {
+          "number": 8,
+          "name": "VSS",
+          "alt": []
+        },
+        {
+          "number": 14,
+          "name": "CLK",
+          "alt": ["CLOCK"]
+        },
+        {
+          "number": 13,
+          "name": "CLK INH",
+          "alt": ["CLOCK INHIBIT"]
+        },
+        {
+          "number": 15,
+          "name": "RESET",
+          "alt": []
+        },
+        {
+          "number": 3,
+          "name": "Q0",
+          "alt": []
+        },
+        {
+          "number": 2,
+          "name": "Q1",
+          "alt": []
+        },
+        {
+          "number": 4,
+          "name": "Q2",
+          "alt": []
+        },
+        {
+          "number": 7,
+          "name": "Q3",
+          "alt": []
+        },
+        {
+          "number": 10,
+          "name": "Q4",
+          "alt": []
+        },
+        {
+          "number": 1,
+          "name": "Q5",
+          "alt": []
+        },
+        {
+          "number": 5,
+          "name": "Q6",
+          "alt": []
+        },
+        {
+          "number": 6,
+          "name": "Q7",
+          "alt": []
+        },
+        {
+          "number": 9,
+          "name": "Q8",
+          "alt": []
+        },
+        {
+          "number": 11,
+          "name": "Q9",
+          "alt": []
+        },
+        {
+          "number": 12,
+          "name": "CO",
+          "alt": ["CARRY OUT"]
+        }
+      ]
+    },
+    "CD4013": {
+      "source": "https://www.ti.com/lit/ds/symlink/cd4013b.pdf",
+      "pins": [
+        {
+          "number": 5,
+          "name": "D",
+          "alt": ["D1"]
+        },
+        {
+          "number": 3,
+          "name": "C",
+          "alt": ["CLK", "CLOCK1"]
+        },
+        {
+          "number": 6,
+          "name": "S",
+          "alt": ["SET", "SET1"]
+        },
+        {
+          "number": 4,
+          "name": "R",
+          "alt": ["RESET", "RESET1"]
+        },
+        {
+          "number": 1,
+          "name": "Q",
+          "alt": ["Q1"]
+        },
+        {
+          "number": 2,
+          "name": "~Q",
+          "alt": []
+        },
+        {
+          "number": 14,
+          "name": "VDD",
+          "alt": []
+        },
+        {
+          "number": 7,
+          "name": "VSS",
+          "alt": []
+        },
+        {
+          "number": 9,
+          "name": "D",
+          "alt": ["D2"]
+        },
+        {
+          "number": 11,
+          "name": "C",
+          "alt": ["CLK", "CLOCK2"]
+        },
+        {
+          "number": 8,
+          "name": "S",
+          "alt": ["SET", "SET2"]
+        },
+        {
+          "number": 10,
+          "name": "R",
+          "alt": ["RESET", "RESET2"]
+        },
+        {
+          "number": 13,
+          "name": "Q",
+          "alt": ["Q2"]
+        },
+        {
+          "number": 12,
+          "name": "~Q",
+          "alt": []
+        }
+      ]
+    },
+    "74HC595": {
+      "source": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+      "pins": [
+        {
+          "number": 16,
+          "name": "VCC",
+          "alt": []
+        },
+        {
+          "number": 8,
+          "name": "GND",
+          "alt": []
+        },
+        {
+          "number": 14,
+          "name": "SER",
+          "alt": ["DS"]
+        },
+        {
+          "number": 11,
+          "name": "SRCLK",
+          "alt": ["SHCP"]
+        },
+        {
+          "number": 12,
+          "name": "RCLK",
+          "alt": ["STCP"]
+        },
+        {
+          "number": 10,
+          "name": "~SRCLR",
+          "alt": ["~MR", "MR"]
+        },
+        {
+          "number": 13,
+          "name": "~OE",
+          "alt": ["OE"]
+        },
+        {
+          "number": 15,
+          "name": "QA",
+          "alt": ["Q0"]
+        },
+        {
+          "number": 1,
+          "name": "QB",
+          "alt": ["Q1"]
+        },
+        {
+          "number": 2,
+          "name": "QC",
+          "alt": ["Q2"]
+        },
+        {
+          "number": 3,
+          "name": "QD",
+          "alt": ["Q3"]
+        },
+        {
+          "number": 4,
+          "name": "QE",
+          "alt": ["Q4"]
+        },
+        {
+          "number": 5,
+          "name": "QF",
+          "alt": ["Q5"]
+        },
+        {
+          "number": 6,
+          "name": "QG",
+          "alt": ["Q6"]
+        },
+        {
+          "number": 7,
+          "name": "QH",
+          "alt": ["Q7"]
+        },
+        {
+          "number": 9,
+          "name": "QH'",
+          "alt": ["Q7S"]
+        }
+      ]
+    },
+    "CD40106": {
+      "source": "https://www.ti.com/lit/ds/symlink/cd40106b.pdf",
+      "pins": [
+        {
+          "number": 1,
+          "name": "1A",
+          "alt": ["A"]
+        },
+        {
+          "number": 2,
+          "name": "1Y",
+          "alt": ["G"]
+        },
+        {
+          "number": 3,
+          "name": "2A",
+          "alt": ["B"]
+        },
+        {
+          "number": 4,
+          "name": "2Y",
+          "alt": ["H"]
+        },
+        {
+          "number": 5,
+          "name": "3A",
+          "alt": ["C"]
+        },
+        {
+          "number": 6,
+          "name": "3Y",
+          "alt": ["I"]
+        },
+        {
+          "number": 9,
+          "name": "4A",
+          "alt": ["D"]
+        },
+        {
+          "number": 8,
+          "name": "4Y",
+          "alt": ["J"]
+        },
+        {
+          "number": 11,
+          "name": "5A",
+          "alt": ["E"]
+        },
+        {
+          "number": 10,
+          "name": "5Y",
+          "alt": ["K"]
+        },
+        {
+          "number": 13,
+          "name": "6A",
+          "alt": ["F"]
+        },
+        {
+          "number": 12,
+          "name": "6Y",
+          "alt": ["L"]
+        },
+        {
+          "number": 14,
+          "name": "VDD",
+          "alt": []
+        },
+        {
+          "number": 7,
+          "name": "VSS",
+          "alt": []
+        }
+      ]
+    },
+    "ATtiny85": {
+      "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf",
+      "pins": [
+        {
+          "number": 8,
+          "name": "VCC",
+          "alt": []
+        },
+        {
+          "number": 4,
+          "name": "GND",
+          "alt": []
+        },
+        {
+          "number": 5,
+          "name": "PB0",
+          "alt": ["MOSI", "SDA", "AIN0", "OC0A", "AREF", "PCINT0"]
+        },
+        {
+          "number": 6,
+          "name": "PB1",
+          "alt": ["MISO", "AIN1", "OC0B", "OC1A", "PCINT1"]
+        },
+        {
+          "number": 7,
+          "name": "PB2",
+          "alt": ["SCK", "SCL", "ADC1", "INT0", "PCINT2"]
+        },
+        {
+          "number": 2,
+          "name": "PB3",
+          "alt": ["ADC3", "XTAL1", "PCINT3"]
+        },
+        {
+          "number": 3,
+          "name": "PB4",
+          "alt": ["ADC2", "XTAL2", "PCINT4"]
+        },
+        {
+          "number": 1,
+          "name": "PB5 / ~RESET",
+          "alt": ["ADC0", "PCINT5"]
+        }
+      ]
+    },
+    "LM386": {
+      "source": "https://www.ti.com/lit/ds/symlink/lm386.pdf",
+      "pins": [
+        {
+          "number": 6,
+          "name": "VS",
+          "alt": ["VCC", "V+"]
+        },
+        {
+          "number": 4,
+          "name": "GND",
+          "alt": []
+        },
+        {
+          "number": 3,
+          "name": "+IN",
+          "alt": ["+INPUT"]
+        },
+        {
+          "number": 2,
+          "name": "−IN",
+          "alt": ["-INPUT", "−INPUT"]
+        },
+        {
+          "number": 1,
+          "name": "GAIN",
+          "alt": []
+        },
+        {
+          "number": 8,
+          "name": "GAIN",
+          "alt": []
+        },
+        {
+          "number": 7,
+          "name": "BYP",
+          "alt": ["BYPASS"]
+        },
+        {
+          "number": 5,
+          "name": "OUT",
+          "alt": ["VOUT"]
+        }
+      ]
+    }
+  },
+  "modules": {
+    "Arduino Nano": {
+      "source": "docs/CATALOG.md §5.1: надписи на плате",
+      "power": ["5V", "3V3", "VIN"],
+      "ground": ["GND"],
+      "control": ["RST", "AREF"],
+      "digital": [
+        "D0/RX",
+        "D1/TX",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13"
+      ],
+      "analog": ["A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7"]
+    },
+    "Arduino Uno": {
+      "source": "docs/CATALOG.md §5.2: надписи на плате",
+      "power": ["5V", "3.3V", "VIN", "IOREF"],
+      "ground": ["GND"],
+      "control": ["RESET", "AREF"],
+      "digital": [
+        "D0/RX",
+        "D1/TX",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13"
+      ],
+      "analog": ["A0", "A1", "A2", "A3", "A4", "A5"],
+      "i2c": ["SDA", "SCL"]
+    },
+    "ESP32-S3 SuperMini": {
+      "source": "https://espboards.dev/esp32/esp32-s3-super-mini/ (вторичный; сверить с платой)",
+      "power": ["5V", "3V3"],
+      "ground": ["GND"],
+      "uart": ["TX", "RX"],
+      "gpio": [
+        "GPIO1",
+        "GPIO2",
+        "GPIO3",
+        "GPIO4",
+        "GPIO5",
+        "GPIO6",
+        "GPIO7",
+        "GPIO8",
+        "GPIO9",
+        "GPIO10",
+        "GPIO11",
+        "GPIO12",
+        "GPIO13"
+      ],
+      "alt": {
+        "TX": ["GPIO43"],
+        "RX": ["GPIO44"]
+      }
+    }
+  }
+}

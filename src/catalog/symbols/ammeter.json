@@ -1,0 +1,111 @@
+{
+  "id": "ammeter",
+  "version": 1,
+  "name": {
+    "ru": "Амперметр",
+    "lv": "Ampērmetrs"
+  },
+  "synonyms": ["амперметр", "ammeter", "ток", "PA"],
+  "prefix": "PA",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.729",
+  "source": "docs/CATALOG.md §2: круг с A",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": 0
+      },
+      "r": 500,
+      "role": "outline",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 500,
+        "y": 0
+      },
+      "to": {
+        "x": 1000,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 0
+      },
+      "text": "A"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -800,
+        "y": -300
+      },
+      "text": "+"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 800,
+        "y": -300
+      },
+      "text": "−"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": {
+        "x": 1000,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -750
+    },
+    "value": {
+      "x": 0,
+      "y": 750
+    }
+  }
+}

@@ -1,0 +1,354 @@
+{
+  "id": "ic-cd4013-2",
+  "version": 5,
+  "name": {
+    "ru": "CD4013 D-триггер",
+    "lv": "D trigeris CD4013"
+  },
+  "synonyms": ["4013", "CD4013", "DD", "триггер", "D-триггер", "trigeris"],
+  "prefix": "DD",
+  "defaultValue": "CD4013",
+  "netName": null,
+  "unit": {
+    "chip": "CD4013",
+    "n": 2,
+    "of": 2,
+    "kind": "flip-flop"
+  },
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/cd4013b.pdf",
+  "graphics": [
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 1000,
+          "y": 850
+        },
+        {
+          "x": 1000,
+          "y": 1250
+        },
+        {
+          "x": -1000,
+          "y": 1250
+        },
+        {
+          "x": -1000,
+          "y": -1250
+        },
+        {
+          "x": 1000,
+          "y": -1250
+        },
+        {
+          "x": 1000,
+          "y": 650
+        }
+      ],
+      "closed": false,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -750
+      },
+      "to": {
+        "x": -1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -750
+      },
+      "text": "S",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -820
+      },
+      "text": "8",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -250
+      },
+      "to": {
+        "x": -1000,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -250
+      },
+      "text": "D",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -320
+      },
+      "text": "9",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 250
+      },
+      "to": {
+        "x": -1000,
+        "y": 250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 250
+      },
+      "text": "C",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 180
+      },
+      "text": "11",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 750
+      },
+      "to": {
+        "x": -1000,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 750
+      },
+      "text": "R",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 680
+      },
+      "text": "10",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": -750
+      },
+      "to": {
+        "x": 1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": -750
+      },
+      "text": "Q",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": -820
+      },
+      "text": "13",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": 750
+      },
+      "to": {
+        "x": 1100,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 1000,
+        "y": 750
+      },
+      "r": 100,
+      "role": "thick",
+      "fill": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 780,
+        "y": 750
+      },
+      "text": "~Q",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1300,
+        "y": 620
+      },
+      "text": "12",
+      "side": "up",
+      "small": true,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "set",
+      "name": "S",
+      "at": {
+        "x": -1500,
+        "y": -750
+      },
+      "dir": "left",
+      "number": "8",
+      "power": false,
+      "alt": ["SET", "SET2"]
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "at": {
+        "x": -1500,
+        "y": -250
+      },
+      "dir": "left",
+      "number": "9",
+      "power": false,
+      "alt": ["D2"]
+    },
+    {
+      "id": "clk",
+      "name": "C",
+      "at": {
+        "x": -1500,
+        "y": 250
+      },
+      "dir": "left",
+      "number": "11",
+      "power": false,
+      "alt": ["CLK", "CLOCK2"]
+    },
+    {
+      "id": "reset",
+      "name": "R",
+      "at": {
+        "x": -1500,
+        "y": 750
+      },
+      "dir": "left",
+      "number": "10",
+      "power": false,
+      "alt": ["RESET", "RESET2"]
+    },
+    {
+      "id": "q",
+      "name": "Q",
+      "at": {
+        "x": 1500,
+        "y": -750
+      },
+      "dir": "right",
+      "number": "13",
+      "power": false,
+      "alt": ["Q2"]
+    },
+    {
+      "id": "nq",
+      "name": "~Q",
+      "at": {
+        "x": 1500,
+        "y": 750
+      },
+      "dir": "right",
+      "number": "12",
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 1250,
+      "y": -1900
+    },
+    "value": {
+      "x": -50,
+      "y": 0
+    },
+    "valueInside": true
+  },
+  "valueIsMarking": true
+}

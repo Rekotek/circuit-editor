@@ -1,0 +1,197 @@
+{
+  "id": "ic-cd40106-5",
+  "version": 4,
+  "name": {
+    "ru": "CD40106 инвертор-триггер Шмитта",
+    "lv": "Šmita invertors CD40106"
+  },
+  "synonyms": ["40106", "CD40106", "DD", "инвертор", "триггер Шмитта", "Шмитт", "invertors", "НЕ"],
+  "prefix": "DD",
+  "defaultValue": "CD40106",
+  "netName": null,
+  "unit": {
+    "chip": "CD40106",
+    "n": 5,
+    "of": 6,
+    "kind": "inverter"
+  },
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/cd40106b.pdf",
+  "graphics": [
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 500,
+          "y": 100
+        },
+        {
+          "x": 500,
+          "y": 500
+        },
+        {
+          "x": -500,
+          "y": 500
+        },
+        {
+          "x": -500,
+          "y": -500
+        },
+        {
+          "x": 500,
+          "y": -500
+        },
+        {
+          "x": 500,
+          "y": -100
+        }
+      ],
+      "closed": false,
+      "role": "thick"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": -200
+      },
+      "text": "1",
+      "side": "center",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -110,
+          "y": 325
+        },
+        {
+          "x": 60,
+          "y": 325
+        },
+        {
+          "x": 60,
+          "y": 75
+        },
+        {
+          "x": 110,
+          "y": 75
+        }
+      ],
+      "closed": false,
+      "role": "thin"
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -60,
+          "y": 325
+        },
+        {
+          "x": -60,
+          "y": 75
+        },
+        {
+          "x": 60,
+          "y": 75
+        }
+      ],
+      "closed": false,
+      "role": "thin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 500,
+        "y": 0
+      },
+      "r": 100,
+      "role": "thick",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1000,
+        "y": 0
+      },
+      "to": {
+        "x": 600,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -750,
+        "y": -70
+      },
+      "text": "11",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 800,
+        "y": -70
+      },
+      "text": "10",
+      "side": "up",
+      "small": true,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "a",
+      "name": "5A",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": "11",
+      "power": false,
+      "alt": ["E"]
+    },
+    {
+      "id": "y",
+      "name": "5Y",
+      "at": {
+        "x": 1000,
+        "y": 0
+      },
+      "dir": "right",
+      "number": "10",
+      "power": false,
+      "alt": ["K"]
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -750
+    },
+    "value": null
+  },
+  "valueIsMarking": true
+}

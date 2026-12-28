@@ -1,0 +1,420 @@
+{
+  "id": "ic-cd4013-1",
+  "version": 1,
+  "name": {
+    "ru": "D-триггер CD4013",
+    "lv": "D trigeris CD4013"
+  },
+  "synonyms": ["4013", "CD4013", "DD", "триггер", "D-триггер", "trigeris"],
+  "prefix": "DD",
+  "defaultValue": "CD4013",
+  "netName": null,
+  "unit": {
+    "chip": "CD4013",
+    "n": 1,
+    "of": 2,
+    "kind": "flip-flop"
+  },
+  "approval": "approved",
+  "gost": "ГОСТ 2.743 (упрощённо)",
+  "source": "docs/CATALOG.md §4; https://www.ti.com/lit/ds/symlink/cd4013b.pdf",
+  "graphics": [
+    {
+      "kind": "rect",
+      "x": -1000,
+      "y": -2000,
+      "w": 2000,
+      "h": 4000,
+      "role": "thick"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -750
+      },
+      "to": {
+        "x": -1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -750
+      },
+      "text": "S",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -820
+      },
+      "text": "6",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": -250
+      },
+      "to": {
+        "x": -1000,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": -250
+      },
+      "text": "D",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": -320
+      },
+      "text": "5",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 250
+      },
+      "to": {
+        "x": -1000,
+        "y": 250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 250
+      },
+      "text": "C",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 180
+      },
+      "text": "3",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -1500,
+        "y": 750
+      },
+      "to": {
+        "x": -1000,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -880,
+        "y": 750
+      },
+      "text": "R",
+      "side": "right",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -1250,
+        "y": 680
+      },
+      "text": "4",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": -750
+      },
+      "to": {
+        "x": 1000,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": -750
+      },
+      "text": "Q",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": -820
+      },
+      "text": "1",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 1500,
+        "y": 750
+      },
+      "to": {
+        "x": 1000,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 880,
+        "y": 750
+      },
+      "text": "~Q",
+      "side": "left",
+      "small": false,
+      "turns": true
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 1250,
+        "y": 680
+      },
+      "text": "2",
+      "side": "up",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": -2500
+      },
+      "to": {
+        "x": -500,
+        "y": -2000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -500,
+        "y": -1880
+      },
+      "text": "VDD",
+      "side": "down",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": -430,
+        "y": -2250
+      },
+      "text": "14",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 2500
+      },
+      "to": {
+        "x": 0,
+        "y": 2000
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 0,
+        "y": 1880
+      },
+      "text": "VSS",
+      "side": "up",
+      "small": false,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 70,
+        "y": 2250
+      },
+      "text": "7",
+      "side": "right",
+      "small": true,
+      "turns": false
+    },
+    {
+      "kind": "text",
+      "at": {
+        "x": 600,
+        "y": 0
+      },
+      "text": "T",
+      "side": "center",
+      "small": false,
+      "turns": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "set",
+      "name": "S",
+      "at": {
+        "x": -1500,
+        "y": -750
+      },
+      "dir": "left",
+      "number": "6",
+      "power": false,
+      "alt": ["SET", "SET1"]
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "at": {
+        "x": -1500,
+        "y": -250
+      },
+      "dir": "left",
+      "number": "5",
+      "power": false,
+      "alt": ["D1"]
+    },
+    {
+      "id": "clk",
+      "name": "C",
+      "at": {
+        "x": -1500,
+        "y": 250
+      },
+      "dir": "left",
+      "number": "3",
+      "power": false,
+      "alt": ["CLK", "CLOCK1"]
+    },
+    {
+      "id": "reset",
+      "name": "R",
+      "at": {
+        "x": -1500,
+        "y": 750
+      },
+      "dir": "left",
+      "number": "4",
+      "power": false,
+      "alt": ["RESET", "RESET1"]
+    },
+    {
+      "id": "q",
+      "name": "Q",
+      "at": {
+        "x": 1500,
+        "y": -750
+      },
+      "dir": "right",
+      "number": "1",
+      "power": false,
+      "alt": ["Q1"]
+    },
+    {
+      "id": "nq",
+      "name": "~Q",
+      "at": {
+        "x": 1500,
+        "y": 750
+      },
+      "dir": "right",
+      "number": "2",
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "vdd",
+      "name": "VDD",
+      "at": {
+        "x": -500,
+        "y": -2500
+      },
+      "dir": "up",
+      "number": "14",
+      "power": true,
+      "alt": []
+    },
+    {
+      "id": "vss",
+      "name": "VSS",
+      "at": {
+        "x": 0,
+        "y": 2500
+      },
+      "dir": "down",
+      "number": "7",
+      "power": true,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 250,
+      "y": -2650
+    },
+    "value": null
+  },
+  "valueIsMarking": true
+}

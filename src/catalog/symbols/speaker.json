@@ -1,0 +1,108 @@
+{
+  "id": "speaker",
+  "version": 1,
+  "name": {
+    "ru": "Динамик",
+    "lv": "Skaļrunis"
+  },
+  "synonyms": ["динамик", "громкоговоритель", "speaker", "skaļrunis", "BA"],
+  "prefix": "BA",
+  "defaultValue": "8 Ом",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.741",
+  "source": "docs/CATALOG.md §2: громкоговоритель",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -250,
+        "y": -750
+      },
+      "to": {
+        "x": -250,
+        "y": -400
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -250,
+        "y": 750
+      },
+      "to": {
+        "x": -250,
+        "y": 400
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "rect",
+      "x": -500,
+      "y": -400,
+      "w": 500,
+      "h": 800,
+      "role": "outline"
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": 0,
+          "y": -400
+        },
+        {
+          "x": 500,
+          "y": -750
+        },
+        {
+          "x": 500,
+          "y": 750
+        },
+        {
+          "x": 0,
+          "y": 400
+        }
+      ],
+      "closed": false,
+      "role": "outline"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": {
+        "x": -250,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": {
+        "x": -250,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 900,
+      "y": 0
+    },
+    "value": {
+      "x": -900,
+      "y": 0
+    }
+  }
+}

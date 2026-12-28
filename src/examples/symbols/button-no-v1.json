@@ -1,0 +1,125 @@
+{
+  "id": "button-no",
+  "version": 1,
+  "name": {
+    "ru": "Кнопка",
+    "lv": "Poga"
+  },
+  "synonyms": ["кнопка", "тактовая кнопка", "button", "poga", "SB"],
+  "prefix": "SB",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.755",
+  "source": "docs/CATALOG.md §2: замыкающий контакт с толкателем",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 0
+      },
+      "to": {
+        "x": -250,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -250,
+        "y": 0
+      },
+      "to": {
+        "x": 300,
+        "y": -325
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 0
+      },
+      "to": {
+        "x": 750,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 25,
+        "y": -200
+      },
+      "to": {
+        "x": 25,
+        "y": -600
+      },
+      "role": "thin",
+      "dash": [100, 60]
+    },
+    {
+      "kind": "polyline",
+      "points": [
+        {
+          "x": -150,
+          "y": -500
+        },
+        {
+          "x": -150,
+          "y": -600
+        },
+        {
+          "x": 200,
+          "y": -600
+        },
+        {
+          "x": 200,
+          "y": -500
+        }
+      ],
+      "closed": false,
+      "role": "outline"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": {
+        "x": -750,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": {
+        "x": 750,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -850
+    },
+    "value": {
+      "x": 0,
+      "y": 500
+    }
+  }
+}

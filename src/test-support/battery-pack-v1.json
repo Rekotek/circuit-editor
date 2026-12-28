@@ -1,0 +1,62 @@
+{
+  "id": "battery-pack",
+  "version": 1,
+  "name": { "ru": "Батарейный блок", "lv": "Bateriju bloks" },
+  "synonyms": ["батарея", "батарейка", "baterija", "GB"],
+  "prefix": "GB",
+  "defaultValue": "4,5 В",
+  "netName": null,
+  "approval": "pending",
+  "gost": "ГОСТ 2.768",
+  "source": "docs/CATALOG.md §2: две пары пластин, длинная тонкая — плюс, короткая толстая — минус",
+  "graphics": [
+    { "kind": "line", "from": { "x": -1000, "y": 0 }, "to": { "x": -375, "y": 0 }, "role": "pin" },
+    {
+      "kind": "line",
+      "from": { "x": -375, "y": -500 },
+      "to": { "x": -375, "y": 500 },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": { "x": -125, "y": -250 },
+      "to": { "x": -125, "y": 250 },
+      "role": "thick"
+    },
+    { "kind": "line", "from": { "x": -125, "y": 0 }, "to": { "x": 125, "y": 0 }, "role": "pin" },
+    {
+      "kind": "line",
+      "from": { "x": 125, "y": -500 },
+      "to": { "x": 125, "y": 500 },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": { "x": 375, "y": -250 },
+      "to": { "x": 375, "y": 250 },
+      "role": "thick"
+    },
+    { "kind": "line", "from": { "x": 375, "y": 0 }, "to": { "x": 1000, "y": 0 }, "role": "pin" },
+    { "kind": "sign", "at": { "x": -700, "y": -400 }, "text": "+" },
+    { "kind": "sign", "at": { "x": 700, "y": -400 }, "text": "−" }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": { "x": -1000, "y": 0 },
+      "dir": "left",
+      "number": null,
+      "power": true
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": { "x": 1000, "y": 0 },
+      "dir": "right",
+      "number": null,
+      "power": true
+    }
+  ],
+  "labels": { "designator": { "x": 0, "y": -900 }, "value": { "x": 0, "y": 750 } }
+}

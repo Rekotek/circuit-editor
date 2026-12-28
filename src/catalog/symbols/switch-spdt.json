@@ -1,0 +1,125 @@
+{
+  "id": "switch-spdt",
+  "version": 2,
+  "name": {
+    "ru": "Переключатель с фиксацией",
+    "lv": "Pārslēdzējs"
+  },
+  "synonyms": ["переключатель", "перекидной", "тумблер", "SPDT", "pārslēdzējs", "SA"],
+  "prefix": "SA",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.755",
+  "source": "docs/CATALOG.md §2: перекидной контакт; версия 2 — по рисунку автора (2026-11-23): вывод com на уровне контакта a, ступенька вниз до уровня b, рычаг пересекает a",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": -250
+      },
+      "to": {
+        "x": -500,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": -250
+      },
+      "to": {
+        "x": -500,
+        "y": 250
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -500,
+        "y": 250
+      },
+      "to": {
+        "x": 450,
+        "y": -450
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 100,
+        "y": -250
+      },
+      "to": {
+        "x": 750,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 250
+      },
+      "to": {
+        "x": 750,
+        "y": 250
+      },
+      "role": "pin"
+    }
+  ],
+  "pins": [
+    {
+      "id": "com",
+      "name": "com",
+      "at": {
+        "x": -750,
+        "y": -250
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "a",
+      "name": "a",
+      "at": {
+        "x": 750,
+        "y": -250
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "b",
+      "name": "b",
+      "at": {
+        "x": 750,
+        "y": 250
+      },
+      "dir": "right",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -900
+    },
+    "value": {
+      "x": 0,
+      "y": 750
+    }
+  }
+}

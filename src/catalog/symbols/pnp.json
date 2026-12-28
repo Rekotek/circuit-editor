@@ -1,0 +1,171 @@
+{
+  "id": "pnp",
+  "version": 2,
+  "name": {
+    "ru": "Транзистор PNP",
+    "lv": "PNP tranzistors"
+  },
+  "synonyms": ["транзистор", "2N2907", "VT", "tranzistors"],
+  "prefix": "VT",
+  "defaultValue": "2N2907",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.730",
+  "source": "docs/CATALOG.md §3: выводы B/C/E, номера ножек не показываются (зависят от модели)",
+  "graphics": [
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": 0
+      },
+      "r": 600,
+      "role": "outline",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 0
+      },
+      "to": {
+        "x": -200,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": -350
+      },
+      "to": {
+        "x": -200,
+        "y": 350
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": -150
+      },
+      "to": {
+        "x": 250,
+        "y": -500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": -500
+      },
+      "to": {
+        "x": 250,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": 150
+      },
+      "to": {
+        "x": 250,
+        "y": 500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 500
+      },
+      "to": {
+        "x": 250,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -60,
+        "y": 259
+      },
+      "to": {
+        "x": 115,
+        "y": 299
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -60,
+        "y": 259
+      },
+      "to": {
+        "x": 22,
+        "y": 419
+      },
+      "role": "arrow"
+    }
+  ],
+  "pins": [
+    {
+      "id": "B",
+      "name": "B",
+      "at": {
+        "x": -750,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "C",
+      "name": "C",
+      "at": {
+        "x": 250,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "E",
+      "name": "E",
+      "at": {
+        "x": 250,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 750,
+      "y": -250
+    },
+    "value": {
+      "x": 1250,
+      "y": 250
+    }
+  }
+}

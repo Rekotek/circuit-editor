@@ -1,0 +1,168 @@
+{
+  "id": "npn",
+  "version": 2,
+  "name": {
+    "ru": "Транзистор NPN",
+    "lv": "NPN tranzistors"
+  },
+  "synonyms": ["транзистор", "2N2222", "VT", "tranzistors"],
+  "prefix": "VT",
+  "defaultValue": "2N2222",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.730",
+  "source": "docs/CATALOG.md §3; https://www.onsemi.com/pdf/datasheet/pn2222a-d.pdf; выводы B/C/E, номера ножек не показываются",
+  "graphics": [
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": 0
+      },
+      "r": 600,
+      "role": "outline",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -750,
+        "y": 0
+      },
+      "to": {
+        "x": -200,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": -350
+      },
+      "to": {
+        "x": -200,
+        "y": 350
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": -150
+      },
+      "to": {
+        "x": 250,
+        "y": -500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": -500
+      },
+      "to": {
+        "x": 250,
+        "y": -750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": -200,
+        "y": 150
+      },
+      "to": {
+        "x": 250,
+        "y": 500
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 500
+      },
+      "to": {
+        "x": 250,
+        "y": 750
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 500
+      },
+      "to": {
+        "x": 168,
+        "y": 340
+      },
+      "role": "arrow"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 250,
+        "y": 500
+      },
+      "to": {
+        "x": 75,
+        "y": 460
+      },
+      "role": "arrow"
+    }
+  ],
+  "pins": [
+    {
+      "id": "B",
+      "name": "B",
+      "at": {
+        "x": -750,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "C",
+      "name": "C",
+      "at": {
+        "x": 250,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "E",
+      "name": "E",
+      "at": {
+        "x": 250,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 750,
+      "y": -250
+    },
+    "value": {
+      "x": 1250,
+      "y": 250
+    }
+  }
+}

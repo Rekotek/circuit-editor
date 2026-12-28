@@ -1,0 +1,1358 @@
+{
+  "format": "ecde-document",
+  "version": 1,
+  "id": "example-branches-node",
+  "document": {
+    "schema": 5,
+    "title": "Ответвления и узел",
+    "subtitle": "Точка на схеме — провода соединены",
+    "lang": "ru",
+    "page": {
+      "format": "A5",
+      "orientation": "landscape",
+      "margin": 1000
+    },
+    "style": {
+      "base": 35,
+      "roles": {
+        "wire": 1,
+        "outline": 1,
+        "pin": 1,
+        "arrow": 1,
+        "thin": 0.5,
+        "thick": 2
+      },
+      "junction": 4,
+      "partScale": 100
+    },
+    "text": {
+      "labelSize": 350,
+      "textSize": 350
+    },
+    "symbols": {
+      "battery-pack": {
+        "id": "battery-pack",
+        "version": 2,
+        "name": {
+          "ru": "Батарейный блок",
+          "lv": "Bateriju bloks"
+        },
+        "synonyms": [
+          "батарея",
+          "батарейка",
+          "baterija",
+          "GB"
+        ],
+        "prefix": "GB",
+        "defaultValue": "4,5 В",
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.768",
+        "source": "docs/CATALOG.md §2: две пары пластин, длинная тонкая — плюс, короткая толстая — минус; между элементами — пунктир (автор, 2026-11-22)",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -1000,
+              "y": 0
+            },
+            "to": {
+              "x": -500,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -500,
+              "y": -500
+            },
+            "to": {
+              "x": -500,
+              "y": 500
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -300,
+              "y": -250
+            },
+            "to": {
+              "x": -300,
+              "y": 250
+            },
+            "role": "thick"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -300,
+              "y": 0
+            },
+            "to": {
+              "x": 300,
+              "y": 0
+            },
+            "role": "pin",
+            "dash": [
+              100,
+              100
+            ]
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 300,
+              "y": -500
+            },
+            "to": {
+              "x": 300,
+              "y": 500
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 500,
+              "y": -250
+            },
+            "to": {
+              "x": 500,
+              "y": 250
+            },
+            "role": "thick"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 500,
+              "y": 0
+            },
+            "to": {
+              "x": 1000,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "sign",
+            "at": {
+              "x": -750,
+              "y": -400
+            },
+            "text": "+"
+          },
+          {
+            "kind": "sign",
+            "at": {
+              "x": 750,
+              "y": -400
+            },
+            "text": "−"
+          }
+        ],
+        "pins": [
+          {
+            "id": "+",
+            "name": "+",
+            "at": {
+              "x": -1000,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": true,
+            "alt": []
+          },
+          {
+            "id": "-",
+            "name": "-",
+            "at": {
+              "x": 1000,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": true,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -900
+          },
+          "value": {
+            "x": 0,
+            "y": 750
+          }
+        }
+      },
+      "switch-spst": {
+        "id": "switch-spst",
+        "version": 1,
+        "name": {
+          "ru": "Выключатель",
+          "lv": "Slēdzis"
+        },
+        "synonyms": [
+          "ключ",
+          "тумблер",
+          "slēdzis",
+          "SA"
+        ],
+        "prefix": "SA",
+        "defaultValue": null,
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.755",
+        "source": "docs/CATALOG.md §2: замыкающий контакт",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -750,
+              "y": 0
+            },
+            "to": {
+              "x": -250,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -250,
+              "y": 0
+            },
+            "to": {
+              "x": 300,
+              "y": -325
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 250,
+              "y": 0
+            },
+            "to": {
+              "x": 750,
+              "y": 0
+            },
+            "role": "pin"
+          }
+        ],
+        "pins": [
+          {
+            "id": "1",
+            "name": "1",
+            "at": {
+              "x": -750,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": false,
+            "alt": []
+          },
+          {
+            "id": "2",
+            "name": "2",
+            "at": {
+              "x": 750,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": false,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -750
+          },
+          "value": {
+            "x": 0,
+            "y": 500
+          }
+        }
+      },
+      "lamp": {
+        "id": "lamp",
+        "version": 1,
+        "name": {
+          "ru": "Лампочка",
+          "lv": "Spuldze"
+        },
+        "synonyms": [
+          "лампа",
+          "лампа накаливания",
+          "spuldze",
+          "HL",
+          "EL"
+        ],
+        "prefix": "HL",
+        "defaultValue": null,
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.732",
+        "source": "docs/CATALOG.md §2: круг с крестом; обозначение HL по умолчанию (CATALOG §6, вопрос 2)",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -1000,
+              "y": 0
+            },
+            "to": {
+              "x": -500,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "circle",
+            "center": {
+              "x": 0,
+              "y": 0
+            },
+            "r": 500,
+            "role": "outline",
+            "fill": false
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -354,
+              "y": -354
+            },
+            "to": {
+              "x": 354,
+              "y": 354
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -354,
+              "y": 354
+            },
+            "to": {
+              "x": 354,
+              "y": -354
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 500,
+              "y": 0
+            },
+            "to": {
+              "x": 1000,
+              "y": 0
+            },
+            "role": "pin"
+          }
+        ],
+        "pins": [
+          {
+            "id": "1",
+            "name": "1",
+            "at": {
+              "x": -1000,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": false,
+            "alt": []
+          },
+          {
+            "id": "2",
+            "name": "2",
+            "at": {
+              "x": 1000,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": false,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -750
+          },
+          "value": {
+            "x": 0,
+            "y": 750
+          }
+        }
+      },
+      "resistor": {
+        "id": "resistor",
+        "version": 1,
+        "name": {
+          "ru": "Резистор",
+          "lv": "Rezistors"
+        },
+        "synonyms": [
+          "сопротивление",
+          "R",
+          "pretestība"
+        ],
+        "prefix": "R",
+        "defaultValue": "1к",
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.728",
+        "source": "docs/CATALOG.md §2: прямоугольник 10 × 4 мм",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -1000,
+              "y": 0
+            },
+            "to": {
+              "x": -500,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "rect",
+            "x": -500,
+            "y": -200,
+            "w": 1000,
+            "h": 400,
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 500,
+              "y": 0
+            },
+            "to": {
+              "x": 1000,
+              "y": 0
+            },
+            "role": "pin"
+          }
+        ],
+        "pins": [
+          {
+            "id": "1",
+            "name": "1",
+            "at": {
+              "x": -1000,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": false,
+            "alt": []
+          },
+          {
+            "id": "2",
+            "name": "2",
+            "at": {
+              "x": 1000,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": false,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -350
+          },
+          "value": {
+            "x": 0,
+            "y": 350
+          }
+        }
+      },
+      "led": {
+        "id": "led",
+        "version": 2,
+        "name": {
+          "ru": "Светодиод",
+          "lv": "Gaismas diode"
+        },
+        "synonyms": [
+          "светодиод",
+          "LED",
+          "VD",
+          "gaismas diode"
+        ],
+        "prefix": "VD",
+        "defaultValue": null,
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.730",
+        "source": "docs/CATALOG.md §3: длинная ножка — анод; две стрелки излучения",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -750,
+              "y": 0
+            },
+            "to": {
+              "x": -250,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "polyline",
+            "points": [
+              {
+                "x": -250,
+                "y": -250
+              },
+              {
+                "x": -250,
+                "y": 250
+              },
+              {
+                "x": 250,
+                "y": 0
+              }
+            ],
+            "closed": true,
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 250,
+              "y": -250
+            },
+            "to": {
+              "x": 250,
+              "y": 250
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 250,
+              "y": 0
+            },
+            "to": {
+              "x": 750,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -50,
+              "y": -350
+            },
+            "to": {
+              "x": 150,
+              "y": -550
+            },
+            "role": "arrow"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 150,
+              "y": -550
+            },
+            "to": {
+              "x": 9,
+              "y": -499
+            },
+            "role": "arrow"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 150,
+              "y": -550
+            },
+            "to": {
+              "x": 99,
+              "y": -409
+            },
+            "role": "arrow"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 150,
+              "y": -350
+            },
+            "to": {
+              "x": 350,
+              "y": -550
+            },
+            "role": "arrow"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 350,
+              "y": -550
+            },
+            "to": {
+              "x": 209,
+              "y": -499
+            },
+            "role": "arrow"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 350,
+              "y": -550
+            },
+            "to": {
+              "x": 299,
+              "y": -409
+            },
+            "role": "arrow"
+          }
+        ],
+        "pins": [
+          {
+            "id": "A",
+            "name": "A",
+            "at": {
+              "x": -750,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": false,
+            "alt": []
+          },
+          {
+            "id": "K",
+            "name": "K",
+            "at": {
+              "x": 750,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": false,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -700
+          },
+          "value": {
+            "x": 0,
+            "y": 400
+          }
+        }
+      },
+      "ground": {
+        "id": "ground",
+        "version": 1,
+        "name": {
+          "ru": "Земля",
+          "lv": "Zeme"
+        },
+        "synonyms": [
+          "заземление",
+          "общий провод",
+          "минус",
+          "GND",
+          "zemējums"
+        ],
+        "prefix": null,
+        "defaultValue": null,
+        "netName": "GND",
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.721",
+        "source": "docs/CATALOG.md §2: цепь GND, без обозначения",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": 0,
+              "y": 0
+            },
+            "to": {
+              "x": 0,
+              "y": 500
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -500,
+              "y": 500
+            },
+            "to": {
+              "x": 500,
+              "y": 500
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -300,
+              "y": 700
+            },
+            "to": {
+              "x": 300,
+              "y": 700
+            },
+            "role": "outline"
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": -100,
+              "y": 900
+            },
+            "to": {
+              "x": 100,
+              "y": 900
+            },
+            "role": "outline"
+          }
+        ],
+        "pins": [
+          {
+            "id": "gnd",
+            "name": "GND",
+            "at": {
+              "x": 0,
+              "y": 0
+            },
+            "dir": "up",
+            "number": null,
+            "power": true,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": null,
+          "value": null
+        }
+      },
+      "voltmeter": {
+        "id": "voltmeter",
+        "version": 1,
+        "name": {
+          "ru": "Вольтметр",
+          "lv": "Voltmetrs"
+        },
+        "synonyms": [
+          "вольтметр",
+          "voltmeter",
+          "напряжение",
+          "PV"
+        ],
+        "prefix": "PV",
+        "defaultValue": null,
+        "netName": null,
+        "netFromValue": false,
+        "valueIsMarking": false,
+        "approval": "approved",
+        "gost": "ГОСТ 2.729",
+        "source": "docs/CATALOG.md §2: круг с V",
+        "graphics": [
+          {
+            "kind": "line",
+            "from": {
+              "x": -1000,
+              "y": 0
+            },
+            "to": {
+              "x": -500,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "circle",
+            "center": {
+              "x": 0,
+              "y": 0
+            },
+            "r": 500,
+            "role": "outline",
+            "fill": false
+          },
+          {
+            "kind": "line",
+            "from": {
+              "x": 500,
+              "y": 0
+            },
+            "to": {
+              "x": 1000,
+              "y": 0
+            },
+            "role": "pin"
+          },
+          {
+            "kind": "sign",
+            "at": {
+              "x": 0,
+              "y": 0
+            },
+            "text": "V"
+          },
+          {
+            "kind": "sign",
+            "at": {
+              "x": -800,
+              "y": -300
+            },
+            "text": "+"
+          },
+          {
+            "kind": "sign",
+            "at": {
+              "x": 800,
+              "y": -300
+            },
+            "text": "−"
+          }
+        ],
+        "pins": [
+          {
+            "id": "+",
+            "name": "+",
+            "at": {
+              "x": -1000,
+              "y": 0
+            },
+            "dir": "left",
+            "number": null,
+            "power": false,
+            "alt": []
+          },
+          {
+            "id": "-",
+            "name": "-",
+            "at": {
+              "x": 1000,
+              "y": 0
+            },
+            "dir": "right",
+            "number": null,
+            "power": false,
+            "alt": []
+          }
+        ],
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": -750
+          },
+          "value": {
+            "x": 0,
+            "y": 750
+          }
+        }
+      }
+    },
+    "parts": [
+      {
+        "id": "GB1",
+        "symbol": "battery-pack",
+        "x": 3000,
+        "y": 8000,
+        "rotation": 90,
+        "mirror": false,
+        "designator": "GB1",
+        "value": "4,5 В",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "SA1",
+        "symbol": "switch-spst",
+        "x": 6000,
+        "y": 5000,
+        "rotation": 0,
+        "mirror": false,
+        "designator": "SA1",
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "HL1",
+        "symbol": "lamp",
+        "x": 9500,
+        "y": 8000,
+        "rotation": 90,
+        "mirror": false,
+        "designator": "HL1",
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "HL2",
+        "symbol": "lamp",
+        "x": 16000,
+        "y": 8000,
+        "rotation": 90,
+        "mirror": false,
+        "designator": "HL2",
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "R1",
+        "symbol": "resistor",
+        "x": 13000,
+        "y": 7000,
+        "rotation": 90,
+        "mirror": false,
+        "designator": "R1",
+        "value": "220",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "VD1",
+        "symbol": "led",
+        "x": 13000,
+        "y": 9250,
+        "rotation": 90,
+        "mirror": false,
+        "designator": "VD1",
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "G1",
+        "symbol": "ground",
+        "x": 13000,
+        "y": 10500,
+        "rotation": 0,
+        "mirror": false,
+        "designator": null,
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "PV1",
+        "symbol": "voltmeter",
+        "x": 15500,
+        "y": 3000,
+        "rotation": 0,
+        "mirror": false,
+        "designator": "PV1",
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "G2",
+        "symbol": "ground",
+        "x": 17500,
+        "y": 3500,
+        "rotation": 0,
+        "mirror": false,
+        "designator": null,
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "G3",
+        "symbol": "ground",
+        "x": 2000,
+        "y": 9500,
+        "rotation": 0,
+        "mirror": false,
+        "designator": null,
+        "value": "",
+        "labels": {
+          "designator": {
+            "x": 0,
+            "y": 0
+          },
+          "value": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "e1",
+        "a": {
+          "kind": "pin",
+          "part": "GB1",
+          "pin": "+"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "SA1",
+          "pin": "1"
+        },
+        "bends": [
+          {
+            "x": 3000,
+            "y": 5000
+          }
+        ]
+      },
+      {
+        "id": "e2",
+        "a": {
+          "kind": "pin",
+          "part": "SA1",
+          "pin": "2"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e5"
+        },
+        "bends": []
+      },
+      {
+        "id": "e6",
+        "a": {
+          "kind": "node",
+          "node": "e5"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e11"
+        },
+        "bends": []
+      },
+      {
+        "id": "e12",
+        "a": {
+          "kind": "node",
+          "node": "e11"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "HL2",
+          "pin": "1"
+        },
+        "bends": [
+          {
+            "x": 16000,
+            "y": 5000
+          }
+        ]
+      },
+      {
+        "id": "e3",
+        "a": {
+          "kind": "pin",
+          "part": "HL2",
+          "pin": "2"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e8"
+        },
+        "bends": [
+          {
+            "x": 16000,
+            "y": 12000
+          }
+        ]
+      },
+      {
+        "id": "e9",
+        "a": {
+          "kind": "node",
+          "node": "e8"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "GB1",
+          "pin": "-"
+        },
+        "bends": [
+          {
+            "x": 3000,
+            "y": 12000
+          }
+        ]
+      },
+      {
+        "id": "e4",
+        "a": {
+          "kind": "pin",
+          "part": "HL1",
+          "pin": "1"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e5"
+        },
+        "bends": []
+      },
+      {
+        "id": "e7",
+        "a": {
+          "kind": "pin",
+          "part": "HL1",
+          "pin": "2"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e8"
+        },
+        "bends": []
+      },
+      {
+        "id": "e10",
+        "a": {
+          "kind": "pin",
+          "part": "R1",
+          "pin": "1"
+        },
+        "b": {
+          "kind": "node",
+          "node": "e11"
+        },
+        "bends": []
+      },
+      {
+        "id": "e13",
+        "a": {
+          "kind": "node",
+          "node": "e11"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "PV1",
+          "pin": "+"
+        },
+        "bends": [
+          {
+            "x": 13000,
+            "y": 3000
+          }
+        ]
+      },
+      {
+        "id": "e14",
+        "a": {
+          "kind": "pin",
+          "part": "R1",
+          "pin": "2"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "VD1",
+          "pin": "A"
+        },
+        "bends": []
+      },
+      {
+        "id": "e15",
+        "a": {
+          "kind": "pin",
+          "part": "VD1",
+          "pin": "K"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "G1",
+          "pin": "gnd"
+        },
+        "bends": []
+      },
+      {
+        "id": "e16",
+        "a": {
+          "kind": "pin",
+          "part": "PV1",
+          "pin": "-"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "G2",
+          "pin": "gnd"
+        },
+        "bends": [
+          {
+            "x": 17500,
+            "y": 3000
+          }
+        ]
+      },
+      {
+        "id": "e17",
+        "a": {
+          "kind": "pin",
+          "part": "GB1",
+          "pin": "-"
+        },
+        "b": {
+          "kind": "pin",
+          "part": "G3",
+          "pin": "gnd"
+        },
+        "bends": [
+          {
+            "x": 2000,
+            "y": 9000
+          }
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "e5",
+        "at": {
+          "x": 9500,
+          "y": 5000
+        }
+      },
+      {
+        "id": "e8",
+        "at": {
+          "x": 9500,
+          "y": 12000
+        }
+      },
+      {
+        "id": "e11",
+        "at": {
+          "x": 13000,
+          "y": 5000
+        }
+      }
+    ],
+    "texts": [],
+    "bom": {
+      "visible": true,
+      "x": 5000,
+      "y": 6750,
+      "w": 3500,
+      "manual": [],
+      "order": []
+    }
+  }
+}

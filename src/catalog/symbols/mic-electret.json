@@ -1,0 +1,115 @@
+{
+  "id": "mic-electret",
+  "version": 1,
+  "name": {
+    "ru": "Электретный микрофон",
+    "lv": "Elektrētmikrofons"
+  },
+  "synonyms": ["микрофон", "mic", "microphone", "mikrofons", "BM"],
+  "prefix": "BM",
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.741",
+  "source": "docs/CATALOG.md §2: микрофон, полярность подписана",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": -750
+      },
+      "to": {
+        "x": 0,
+        "y": -400
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 750
+      },
+      "to": {
+        "x": 0,
+        "y": 400
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": 0
+      },
+      "r": 400,
+      "role": "outline",
+      "fill": false
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 400,
+        "y": -400
+      },
+      "to": {
+        "x": 400,
+        "y": 400
+      },
+      "role": "outline"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -300,
+        "y": -600
+      },
+      "text": "+"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": -300,
+        "y": 600
+      },
+      "text": "−"
+    }
+  ],
+  "pins": [
+    {
+      "id": "+",
+      "name": "+",
+      "at": {
+        "x": 0,
+        "y": -750
+      },
+      "dir": "up",
+      "number": null,
+      "power": false,
+      "alt": []
+    },
+    {
+      "id": "-",
+      "name": "-",
+      "at": {
+        "x": 0,
+        "y": 750
+      },
+      "dir": "down",
+      "number": null,
+      "power": false,
+      "alt": []
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 800,
+      "y": -300
+    },
+    "value": {
+      "x": 800,
+      "y": 300
+    }
+  }
+}

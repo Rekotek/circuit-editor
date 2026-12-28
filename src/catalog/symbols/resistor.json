@@ -1,0 +1,83 @@
+{
+  "id": "resistor",
+  "version": 1,
+  "name": {
+    "ru": "Резистор",
+    "lv": "Rezistors"
+  },
+  "synonyms": ["сопротивление", "R", "pretestība"],
+  "prefix": "R",
+  "defaultValue": "1к",
+  "netName": null,
+  "approval": "approved",
+  "gost": "ГОСТ 2.728",
+  "source": "docs/CATALOG.md §2: прямоугольник 10 × 4 мм",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": -1000,
+        "y": 0
+      },
+      "to": {
+        "x": -500,
+        "y": 0
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "rect",
+      "x": -500,
+      "y": -200,
+      "w": 1000,
+      "h": 400,
+      "role": "outline"
+    },
+    {
+      "kind": "line",
+      "from": {
+        "x": 500,
+        "y": 0
+      },
+      "to": {
+        "x": 1000,
+        "y": 0
+      },
+      "role": "pin"
+    }
+  ],
+  "pins": [
+    {
+      "id": "1",
+      "name": "1",
+      "at": {
+        "x": -1000,
+        "y": 0
+      },
+      "dir": "left",
+      "number": null,
+      "power": false
+    },
+    {
+      "id": "2",
+      "name": "2",
+      "at": {
+        "x": 1000,
+        "y": 0
+      },
+      "dir": "right",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": {
+      "x": 0,
+      "y": -350
+    },
+    "value": {
+      "x": 0,
+      "y": 350
+    }
+  }
+}

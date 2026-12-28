@@ -1,0 +1,60 @@
+{
+  "id": "net-label",
+  "version": 1,
+  "name": {
+    "ru": "Метка цепи",
+    "lv": "Ķēdes marķējums"
+  },
+  "synonyms": ["метка", "цепь", "имя цепи", "marķējums"],
+  "prefix": null,
+  "defaultValue": null,
+  "netName": null,
+  "approval": "approved",
+  "gost": "—",
+  "source": "docs/CATALOG.md §2: произвольное имя цепи",
+  "graphics": [
+    {
+      "kind": "line",
+      "from": {
+        "x": 0,
+        "y": 0
+      },
+      "to": {
+        "x": 0,
+        "y": -250
+      },
+      "role": "pin"
+    },
+    {
+      "kind": "circle",
+      "center": {
+        "x": 0,
+        "y": -350
+      },
+      "r": 100,
+      "role": "outline",
+      "fill": false
+    }
+  ],
+  "pins": [
+    {
+      "id": "p",
+      "name": "p",
+      "at": {
+        "x": 0,
+        "y": 0
+      },
+      "dir": "down",
+      "number": null,
+      "power": false
+    }
+  ],
+  "labels": {
+    "designator": null,
+    "value": {
+      "x": 0,
+      "y": -550
+    }
+  },
+  "netFromValue": true
+}
