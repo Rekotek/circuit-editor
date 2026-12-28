@@ -53,6 +53,7 @@
 ## Другие мои учебные инструменты
 
 - [FPGA SIM](https://github.com/Rekotek/fpga-sim) — симулятор плат FPGA в браузере для курса Verilog
+- [LED Matrix 8×8 Editor](https://github.com/Rekotek/led-matrix-editor) — ребёнок рисует картинку и получает код для светодиодной матрицы Arduino ([попробовать](https://rekotek.github.io/led-matrix-editor/))
 
 ## Документы для разработки
 

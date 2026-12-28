@@ -53,6 +53,7 @@ The editor runs at [schemes.scriptorium.cc](https://schemes.scriptorium.cc). Onl
 ## My other teaching tools
 
 - [FPGA SIM](https://github.com/Rekotek/fpga-sim): a browser simulator of FPGA boards for a Verilog course
+- [LED Matrix 8×8 Editor](https://github.com/Rekotek/led-matrix-editor): children draw a picture and get the code for an Arduino LED matrix ([try it](https://rekotek.github.io/led-matrix-editor/))
 
 ## For developers
 
