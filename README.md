@@ -54,6 +54,9 @@ The editor runs at [schemes.scriptorium.cc](https://schemes.scriptorium.cc). Onl
 
 - [FPGA SIM](https://github.com/Rekotek/fpga-sim): a browser simulator of FPGA boards for a Verilog course
 - [LED Matrix 8×8 Editor](https://github.com/Rekotek/led-matrix-editor): children draw a picture and get the code for an Arduino LED matrix ([try it](https://rekotek.github.io/led-matrix-editor/))
+- [FPGA at hand](https://github.com/Rekotek/fpga-helper): a handbook for students who move from Arduino to FPGA ([open it](https://fpga-helper.vercel.app), in Russian)
+- [ESP32 at hand](https://esp32-helper.vercel.app): a handbook for the ESP32-S3 board with an interactive pin map (in Russian)
+- [Arduino quiz](https://arduino-quiz.vercel.app): a practice site for my Arduino students
 
 ## For developers
 

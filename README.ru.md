@@ -54,6 +54,9 @@
 
 - [FPGA SIM](https://github.com/Rekotek/fpga-sim) — симулятор плат FPGA в браузере для курса Verilog
 - [LED Matrix 8×8 Editor](https://github.com/Rekotek/led-matrix-editor) — ребёнок рисует картинку и получает код для светодиодной матрицы Arduino ([попробовать](https://rekotek.github.io/led-matrix-editor/))
+- [FPGA под рукой](https://github.com/Rekotek/fpga-helper) — справочник для тех, кто переходит с Arduino на FPGA ([открыть](https://fpga-helper.vercel.app))
+- [ESP32 под рукой](https://esp32-helper.vercel.app) — справочник по плате ESP32-S3 с интерактивной распиновкой
+- [Тренажёр Arduino](https://arduino-quiz.vercel.app) — сайт с заданиями для моих учеников
 
 ## Документы для разработки
 
