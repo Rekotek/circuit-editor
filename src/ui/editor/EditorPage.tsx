@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import { isEnter, isMacPlatform, isNudge, keyAction } from '../../editor/keys.ts';
 import { EditorStore } from '../../editor/store.ts';
 import {
@@ -20,7 +28,7 @@ import type { Opened } from '../../storage/sync.ts';
 import { docFile, safeFileName } from '../../storage/exchange.ts';
 import { downloadJson } from '../download.ts';
 import { ErrorBoundary } from '../ErrorBoundary.tsx';
-import { docPath, navigate, routeOf, viewPath } from '../router.ts';
+import { docPath, navigate, viewPath } from '../router.ts';
 import { api, cache, engine } from '../services.ts';
 import { loadFonts } from '../fonts.ts';
 import { refusalCode } from '../library/errors.ts';
@@ -74,6 +82,7 @@ const UNFITTED: Viewport = { scale: 0.04, ox: 0, oy: 0 };
 /** Fonts and the document (server, or the cache without a connection), then the editor. */
 export function EditorPage({ id }: { id: string }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>();
+  const currentRef = useRef<Current>(null);
   useEffect(() => {
     let live = true;
     Promise.all([loadFonts(), engine.open(id)]).then(
@@ -109,21 +118,24 @@ export function EditorPage({ id }: { id: string }): ReactElement {
   }
   const { fonts, opened } = loaded;
   return (
-    <ErrorBoundary onSaveFile={() => saveOpenDoc(opened.doc)}>
-      <Editor id={id} fonts={fonts} opened={opened} />
+    <ErrorBoundary
+      editor={{
+        // Not the cache: a conflict found after the crash moves the entry to a copy.
+        saveFile: () => saveAsFile(currentRef.current?.() ?? { id, doc: opened.doc }),
+        // A conflict or a refusal nobody saw is told by the list; a page load would forget it.
+        reopen: () => (engine.hasUnreported() ? navigate('/') : window.location.reload()),
+        leave: () => navigate('/'),
+      }}
+    >
+      <Editor id={id} fonts={fonts} opened={opened} currentRef={currentRef} />
     </ErrorBoundary>
   );
 }
 
-/**
- * The schematic of a crashed editor as a file. The editor and its store are gone: the cache has
- * every committed change; `opened` is for a schematic that never got there. The id comes from the
- * address, which a conflict moves on to the copy.
- */
-async function saveOpenDoc(opened: Doc): Promise<void> {
-  const route = routeOf(window.location.pathname, '');
-  const id = route.page === 'editor' ? route.id : '';
-  const doc = (await cache.get(id))?.doc ?? opened;
+/** The document an editor works on, readable after the editor itself has crashed. */
+type Current = () => { readonly id: string; readonly doc: Doc };
+
+function saveAsFile({ id, doc }: ReturnType<Current>): void {
   downloadJson(docFile(id, doc), `${safeFileName(doc.title)}.ecde.json`);
 }
 
@@ -302,10 +314,12 @@ function Editor({
   id,
   fonts,
   opened,
+  currentRef,
 }: {
   id: string;
   fonts: FontSet;
   opened: Opened;
+  currentRef: RefObject<Current | null>;
 }): ReactElement {
   const initial: Doc = opened.doc;
   const store = useMemo(() => new EditorStore(initial, { fonts }), [initial, fonts]);
@@ -390,6 +404,7 @@ function Editor({
       },
     });
     sessionRef.current = session;
+    currentRef.current = () => ({ id: session.id, doc: store.committedDoc });
     session.start(opened);
     let rev = store.getState().revision;
     const off = store.subscribe(() => {
@@ -411,7 +426,7 @@ function Editor({
       void session.flush();
       session.dispose();
     };
-  }, [id, store, opened]);
+  }, [id, store, opened, currentRef]);
 
   // Keyboard (ADR-011).
   useEffect(() => {

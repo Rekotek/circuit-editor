@@ -1,12 +1,16 @@
-import { Component, useState, type ReactElement, type ReactNode } from 'react';
+import { Component, type ReactElement, type ReactNode } from 'react';
 import { ui } from './strings.ts';
 
 const C = ui.crash;
 
 interface Props {
   readonly children: ReactNode;
-  /** Offers the open schematic as a file; absent where there is no schematic of the user's own. */
-  readonly onSaveFile?: () => Promise<void>;
+  /** The ways out of a crashed editor. Other pages have nothing to lose: they load again. */
+  readonly editor?: {
+    readonly saveFile: () => void;
+    readonly reopen: () => void;
+    readonly leave: () => void;
+  };
 }
 
 /**
@@ -22,54 +26,45 @@ export class ErrorBoundary extends Component<Props, { error: unknown; failed: bo
 
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children;
-    return <CrashScreen error={this.state.error} onSaveFile={this.props.onSaveFile} />;
+    return <CrashScreen error={this.state.error} editor={this.props.editor} />;
   }
 }
 
-function CrashScreen({
-  error,
-  onSaveFile,
-}: {
-  error: unknown;
-  onSaveFile: Props['onSaveFile'];
-}): ReactElement {
-  const [fileError, setFileError] = useState<string>();
-  const saveFile = async (save: () => Promise<void>) => {
-    setFileError(undefined);
-    try {
-      await save();
-    } catch (e) {
-      setFileError(`${C.fileError}: ${String(e)}`);
-    }
-  };
+/**
+ * "Open again" loads the page and does not reset the boundary: the page behind it still holds
+ * the schematic as it was opened, and drawing from that would bring back an old version.
+ */
+function CrashScreen({ error, editor }: { error: unknown; editor: Props['editor'] }): ReactElement {
   return (
     <main className="crash" role="alert" data-testid="crash">
       <h1>{C.title}</h1>
-      <p>{onSaveFile ? C.textWithFile : C.text}</p>
+      <p>{editor ? C.textWithFile : C.text}</p>
       <div className="buttons">
-        {onSaveFile && (
-          <button
-            className="btn"
-            onClick={() => void saveFile(onSaveFile)}
-            data-testid="crash-file"
-          >
+        {editor && (
+          <button className="btn" onClick={editor.saveFile} data-testid="crash-file">
             {C.file}
           </button>
         )}
-        {/* Whole page loads, not a reset of the boundary: the page behind it still holds the
-            schematic as it was opened, and drawing from that would bring back an old version. */}
         <button
           className="btn btn-primary"
-          onClick={() => window.location.reload()}
+          onClick={editor?.reopen ?? (() => window.location.reload())}
           data-testid="crash-reload"
         >
           {C.reload}
         </button>
-        <a className="btn" href="/" data-testid="crash-home">
+        <a
+          className="btn"
+          href="/"
+          onClick={(e) => {
+            if (!editor) return;
+            e.preventDefault();
+            editor.leave();
+          }}
+          data-testid="crash-home"
+        >
           {C.home}
         </a>
       </div>
-      {fileError && <p className="error">{fileError}</p>}
       <p className="hint">
         {C.details}: {String(error)}
       </p>
