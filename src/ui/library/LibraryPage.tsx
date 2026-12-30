@@ -9,7 +9,7 @@ import { docFile, parseBackupFile, parseDocFile, safeFileName } from '../../stor
 import { adoptLegacyDraft } from '../../storage/legacy-draft.ts';
 import { docPath, navigate } from '../router.ts';
 import { downloadJson } from '../download.ts';
-import { api, cache, engine, formatDateTime, idb, newId } from '../services.ts';
+import { api, cache, engine, formatDateTime, idb, newId, user } from '../services.ts';
 import { ui } from '../strings.ts';
 import { ConfirmDialog, PromptDialog } from './dialogs.tsx';
 import { errorMessage, refusalCode } from './errors.ts';
@@ -432,9 +432,34 @@ export function LibraryPage({ search }: { search: string }): ReactElement {
             </select>
           </div>
 
-          {shown.length === 0 ? (
+          {docs.length === 0 ? (
+            <div className="empty-start" data-testid="library-empty">
+              <h3>{L.empty}</h3>
+              <button
+                className="btn btn-primary"
+                onClick={() => void create()}
+                disabled={busy}
+                data-testid="empty-create"
+              >
+                + {L.create}
+              </button>
+              {/* The author's open schematics, the examples among them; read from the server. */}
+              {user?.role === 'student' && !offline && (
+                <>
+                  <button
+                    className="btn"
+                    onClick={() => navigate('/shared')}
+                    data-testid="empty-examples"
+                  >
+                    {L.emptyExamples}
+                  </button>
+                  <p className="hint">{L.emptyExamplesHint}</p>
+                </>
+              )}
+            </div>
+          ) : shown.length === 0 ? (
             <p className="hint" data-testid="library-empty">
-              {docs.length === 0 ? L.empty : L.nothingFound}
+              {L.nothingFound}
             </p>
           ) : (
             <table className="library-table">

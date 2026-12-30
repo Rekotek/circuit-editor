@@ -282,7 +282,9 @@ export const ui = {
     colLang: 'Язык',
     colUpdated: 'Изменена',
     notSent: 'ещё не отправлена на сервер',
-    empty: 'Схем пока нет. Нажмите «Создать схему».',
+    empty: 'Схем пока нет',
+    emptyExamples: 'Посмотреть примеры',
+    emptyExamplesHint: 'Любой пример можно скопировать к себе и изменить.',
     nothingFound: 'Ничего не найдено. Измените поиск или тему.',
     count: (shown: number, total: number) =>
       shown === total ? `Схем: ${total}` : `Показано: ${shown} из ${total}`,
