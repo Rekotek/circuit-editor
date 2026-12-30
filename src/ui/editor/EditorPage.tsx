@@ -17,7 +17,10 @@ import type { FontSet } from '../../scene/index.ts';
 import { ApiError, isUnreachable } from '../../storage/api.ts';
 import { DocSession, type SaveStatus } from '../../storage/session.ts';
 import type { Opened } from '../../storage/sync.ts';
-import { docPath, navigate, viewPath } from '../router.ts';
+import { docFile, safeFileName } from '../../storage/exchange.ts';
+import { downloadJson } from '../download.ts';
+import { ErrorBoundary } from '../ErrorBoundary.tsx';
+import { docPath, navigate, routeOf, viewPath } from '../router.ts';
 import { api, cache, engine } from '../services.ts';
 import { loadFonts } from '../fonts.ts';
 import { refusalCode } from '../library/errors.ts';
@@ -104,7 +107,24 @@ export function EditorPage({ id }: { id: string }): ReactElement {
       </div>
     );
   }
-  return <Editor id={id} fonts={loaded.fonts} opened={loaded.opened} />;
+  const { fonts, opened } = loaded;
+  return (
+    <ErrorBoundary onSaveFile={() => saveOpenDoc(opened.doc)}>
+      <Editor id={id} fonts={fonts} opened={opened} />
+    </ErrorBoundary>
+  );
+}
+
+/**
+ * The schematic of a crashed editor as a file. The editor and its store are gone: the cache has
+ * every committed change; `opened` is for a schematic that never got there. The id comes from the
+ * address, which a conflict moves on to the copy.
+ */
+async function saveOpenDoc(opened: Doc): Promise<void> {
+  const route = routeOf(window.location.pathname, '');
+  const id = route.page === 'editor' ? route.id : '';
+  const doc = (await cache.get(id))?.doc ?? opened;
+  downloadJson(docFile(id, doc), `${safeFileName(doc.title)}.ecde.json`);
 }
 
 /** A conflict of revisions: the local version already lives as the copy `copy`. */

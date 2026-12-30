@@ -608,8 +608,8 @@ export function Canvas({
           <rect
             x={doc.page.margin}
             y={doc.page.margin}
-            width={page.width - 2 * doc.page.margin}
-            height={page.height - 2 * doc.page.margin}
+            width={Math.max(0, page.width - 2 * doc.page.margin)}
+            height={Math.max(0, page.height - 2 * doc.page.margin)}
             fill="none"
             stroke="#90a4ae"
             strokeWidth={px(1)}
