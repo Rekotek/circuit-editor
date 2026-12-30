@@ -140,6 +140,52 @@ test('«Чужой компьютер»: after the browser is closed nobody work
   await yasha.context().close();
 });
 
+test('a new student starts from the empty list: examples to look at, a schematic to create', async ({
+  page,
+  browser,
+  baseURL,
+  browserName,
+}) => {
+  const student = await addStudent(page, `Новичок ${uniqueId('mark')}`);
+  const novice = await stranger(browser, baseURL);
+  await signIn(novice, student.login, student.password);
+  const start = novice.getByTestId('library-empty');
+  await expect(start).toContainText(ui.library.empty);
+  await novice.screenshot({ path: `test-results/first-screen-${browserName}.png` });
+
+  await start.getByTestId('empty-examples').click();
+  await expect(novice.getByTestId('shared')).toBeVisible();
+  await expect(novice.locator('[data-doc-id="example-ne555-flasher"]')).toBeVisible();
+  await novice.getByTestId('to-library').click();
+
+  await start.getByTestId('empty-create').click();
+  await expect(novice.getByTestId('canvas')).toBeVisible();
+  await novice.getByTestId('to-library').click();
+  await expect(novice.getByTestId('doc-row')).toHaveCount(1);
+  await expect(start).toHaveCount(0);
+  // Nothing matches the search: the list is not empty, so no panel.
+  await novice.getByTestId('library-search').fill('нет такой схемы');
+  await expect(start).toHaveText(ui.library.nothingFound);
+  await novice.context().close();
+});
+
+test('the empty list without a connection offers no examples', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const student = await addStudent(page, `Новичок ${uniqueId('mark')}`);
+  const novice = await stranger(browser, baseURL);
+  await signIn(novice, student.login, student.password);
+  await expect(novice.getByTestId('empty-examples')).toBeVisible();
+  await novice.route('**/api/**', (r) => r.abort('internetdisconnected'));
+  await novice.reload();
+  await expect(novice.getByTestId('library-offline')).toBeVisible();
+  await expect(novice.getByTestId('empty-create')).toBeVisible();
+  await expect(novice.getByTestId('empty-examples')).toHaveCount(0);
+  await novice.context().close();
+});
+
 test('a student works in a workspace of their own and copies an open schematic of the author', async ({
   page,
   browser,

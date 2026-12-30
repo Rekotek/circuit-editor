@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type RefObject,
+} from 'react';
 import { isEnter, isMacPlatform, isNudge, keyAction } from '../../editor/keys.ts';
 import { EditorStore } from '../../editor/store.ts';
 import {
@@ -17,6 +25,9 @@ import type { FontSet } from '../../scene/index.ts';
 import { ApiError, isUnreachable } from '../../storage/api.ts';
 import { DocSession, type SaveStatus } from '../../storage/session.ts';
 import type { Opened } from '../../storage/sync.ts';
+import { docFile, safeFileName } from '../../storage/exchange.ts';
+import { downloadJson } from '../download.ts';
+import { ErrorBoundary } from '../ErrorBoundary.tsx';
 import { docPath, navigate, viewPath } from '../router.ts';
 import { api, cache, engine } from '../services.ts';
 import { loadFonts } from '../fonts.ts';
@@ -71,6 +82,8 @@ const UNFITTED: Viewport = { scale: 0.04, ox: 0, oy: 0 };
 /** Fonts and the document (server, or the cache without a connection), then the editor. */
 export function EditorPage({ id }: { id: string }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>();
+  const [attempt, setAttempt] = useState(0);
+  const currentRef = useRef<Current>(null);
   useEffect(() => {
     let live = true;
     Promise.all([loadFonts(), engine.open(id)]).then(
@@ -92,7 +105,27 @@ export function EditorPage({ id }: { id: string }): ReactElement {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, attempt]);
+  /**
+   * After a crash: read the schematic again, as on opening (`opened` is from before this visit's
+   * changes). No page load: a browser without IndexedDB keeps unsent changes in its memory.
+   */
+  const reopen = async () => {
+    // A conflict moves the editor on to a copy while `id` stays the original's.
+    const openId = currentRef.current?.().id ?? id;
+    const address = window.location.pathname;
+    // What the crashed editor was sending comes first: it may still turn out to be a conflict.
+    await engine.push(openId);
+    if (window.location.pathname !== address) return;
+    // A conflict or a refusal nobody saw is told by the list.
+    if (engine.hasUnreported()) navigate('/');
+    else if (openId !== id) navigate(docPath(openId), { replace: true });
+    else {
+      currentRef.current = null;
+      setLoaded(undefined);
+      setAttempt((n) => n + 1);
+    }
+  };
   if (!loaded) return <p className="loading">{ui.editor.loading}</p>;
   if (loaded.kind !== 'ready') {
     return (
@@ -104,7 +137,26 @@ export function EditorPage({ id }: { id: string }): ReactElement {
       </div>
     );
   }
-  return <Editor id={id} fonts={loaded.fonts} opened={loaded.opened} />;
+  const { fonts, opened } = loaded;
+  return (
+    <ErrorBoundary
+      editor={{
+        // Not the cache: a conflict found after the crash moves the entry to a copy.
+        saveFile: () => saveAsFile(currentRef.current?.() ?? { id, doc: opened.doc }),
+        reopen,
+        leave: () => navigate('/'),
+      }}
+    >
+      <Editor id={id} fonts={fonts} opened={opened} currentRef={currentRef} />
+    </ErrorBoundary>
+  );
+}
+
+/** The document an editor works on, readable after the editor itself has crashed. */
+type Current = () => { readonly id: string; readonly doc: Doc };
+
+function saveAsFile({ id, doc }: ReturnType<Current>): void {
+  downloadJson(docFile(id, doc), `${safeFileName(doc.title)}.ecde.json`);
 }
 
 /** A conflict of revisions: the local version already lives as the copy `copy`. */
@@ -282,10 +334,12 @@ function Editor({
   id,
   fonts,
   opened,
+  currentRef,
 }: {
   id: string;
   fonts: FontSet;
   opened: Opened;
+  currentRef: RefObject<Current | null>;
 }): ReactElement {
   const initial: Doc = opened.doc;
   const store = useMemo(() => new EditorStore(initial, { fonts }), [initial, fonts]);
@@ -370,6 +424,7 @@ function Editor({
       },
     });
     sessionRef.current = session;
+    currentRef.current = () => ({ id: session.id, doc: store.committedDoc });
     session.start(opened);
     let rev = store.getState().revision;
     const off = store.subscribe(() => {
@@ -391,7 +446,7 @@ function Editor({
       void session.flush();
       session.dispose();
     };
-  }, [id, store, opened]);
+  }, [id, store, opened, currentRef]);
 
   // Keyboard (ADR-011).
   useEffect(() => {
@@ -412,8 +467,9 @@ function Editor({
       if (conflict) return;
       if (preview || pending) {
         if (action === 'escape') {
-          setPreview(false);
-          setPending(undefined);
+          // The question lies over the preview: Esc closes the upper window only.
+          if (pending) setPending(undefined);
+          else setPreview(false);
         }
         return;
       }
@@ -573,7 +629,13 @@ function Editor({
             </span>
           )}
         </span>
-        <button onClick={() => setPreview(true)} data-testid="preview">
+        <button
+          onClick={() => {
+            setPdfError(undefined);
+            setPreview(true);
+          }}
+          data-testid="preview"
+        >
           {ui.editor.preview}
         </button>
         <Menu label={`${ui.editor.download} ▾`} testId="export-menu" buttonClass="primary">
@@ -667,6 +729,9 @@ function Editor({
           onStudent={setStudent}
           cutMark={cutMark}
           onCutMark={setCutMark}
+          onDownload={requestExport}
+          busy={busy}
+          error={pdfError}
           onClose={() => setPreview(false)}
         />
       )}

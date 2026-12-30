@@ -19,6 +19,9 @@ export function PreviewDialog({
   onStudent,
   cutMark,
   onCutMark,
+  onDownload,
+  busy,
+  error,
   onClose,
 }: {
   doc: Doc;
@@ -27,6 +30,10 @@ export function PreviewDialog({
   onStudent: (v: boolean) => void;
   cutMark: boolean;
   onCutMark: (v: boolean) => void;
+  /** The sheet on screen as a PDF, with the same questions as from the menu. */
+  onDownload: (mode: ExportMode) => void;
+  busy: boolean;
+  error: string | undefined;
   onClose: () => void;
 }): ReactElement {
   useFocusReturn();
@@ -94,10 +101,23 @@ export function PreviewDialog({
             />
             {ui.editor.cutMark}
           </label>
+          <button
+            className="btn btn-primary"
+            onClick={() => onDownload(mode)}
+            disabled={busy}
+            data-testid="preview-download"
+          >
+            {busy ? ui.editor.pdfBusy : ui.editor.download}
+          </button>
           <button onClick={onClose} data-testid="preview-close">
             {ui.editor.close}
           </button>
         </header>
+        {error && (
+          <p className="error" role="alert">
+            {`${ui.editor.pdfError}: ${error}`}
+          </p>
+        )}
         <div className="sheet">
           <SceneSvg
             scene={scene}

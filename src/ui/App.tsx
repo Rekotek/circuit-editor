@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { ApiError, OfflineError } from '../storage/api.ts';
 import type { SignedIn, User } from '../storage/contract.ts';
+import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { LoginPage } from './auth/LoginPage.tsx';
 import { errorMessage } from './library/errors.ts';
 import { EditorPage } from './editor/EditorPage.tsx';
@@ -9,7 +10,7 @@ import { LabPage } from './LabPage.tsx';
 import { LibraryPage } from './library/LibraryPage.tsx';
 import { SharedPage } from './library/SharedPage.tsx';
 import { UsersPage } from './library/UsersPage.tsx';
-import { useRoute } from './router.ts';
+import { useRoute, type Route } from './router.ts';
 import { api, rememberedUser, startSession, user as sessionUser } from './services.ts';
 import { ui } from './strings.ts';
 
@@ -70,9 +71,26 @@ export function App(): ReactElement {
     // Ask the browser not to evict the cache and the queue of unsent changes (ADR-008).
     void navigator.storage?.persist?.();
   }, []);
+  // The key takes the crash screen away when the user goes to another page ("back" too).
+  return (
+    <ErrorBoundary key={'id' in route ? `${route.page}/${route.id}` : route.page}>
+      <Page route={route} auth={auth} onSignedIn={signedIn} />
+    </ErrorBoundary>
+  );
+}
+
+function Page({
+  route,
+  auth,
+  onSignedIn,
+}: {
+  route: Route;
+  auth: Auth;
+  onSignedIn: (signed: SignedIn) => void;
+}): ReactElement {
   if (route.page === 'lab') return <LabPage />;
   if (auth.kind === 'checking') return <p className="loading">{ui.auth.checking}</p>;
-  if (auth.kind === 'out') return <LoginPage notice={auth.notice} onSignedIn={signedIn} />;
+  if (auth.kind === 'out') return <LoginPage notice={auth.notice} onSignedIn={onSignedIn} />;
   if (route.page === 'editor') return <EditorPage key={route.id} id={route.id} />;
   if (route.page === 'viewer') return <ViewerPage key={route.id} id={route.id} />;
   if (route.page === 'shared') return <SharedPage />;
