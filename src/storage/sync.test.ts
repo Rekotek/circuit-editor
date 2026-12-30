@@ -382,6 +382,41 @@ describe('SyncEngine (ACCEPTANCE stage 3: «Конфликт», «Нет сет�
     expect(api.docs.get('d1')?.doc.title).toBe('Чужая правка');
   });
 
+  it('changed in another tab while it is being opened: that change is opened, on its own revision', async () => {
+    await onServer();
+    const other = new SyncEngine(api, cache, {
+      newId: () => 'copy2',
+      copyTitle: (title) => `${title} (копия)`,
+    });
+    const get = holdGet();
+    const opening = other.open('d1');
+    await engine.saveLocal('d1', titled('Правка первой вкладки'));
+    api.serverEdit('d1', titled('Чужая правка'));
+    get.release();
+    expect(await opening).toEqual({
+      doc: titled('Правка первой вкладки'),
+      offline: false,
+      dirty: true,
+    });
+    expect(await other.push('d1')).toMatchObject({ kind: 'conflict', id: 'copy2' });
+    expect(api.docs.get('d1')?.doc.title).toBe('Чужая правка');
+    expect(api.docs.get('copy2')?.doc.title).toBe('Правка первой вкладки (копия)');
+  });
+
+  it('moved to a copy while it is being opened: the next change stays in the original', async () => {
+    await onServer();
+    const get = holdGet();
+    const opening = engine.open('d1');
+    await engine.saveLocal('d1', titled('Моя правка'));
+    api.serverEdit('d1', titled('Чужая правка'));
+    await engine.push('d1');
+    get.release();
+    expect((await opening)?.doc.title).toBe('Чужая правка');
+    await engine.saveLocal('d1', titled('Поверх чужой'));
+    expect(await engine.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+  });
+
   it('deleted elsewhere while it is being opened: a change that waits is kept', async () => {
     await onServer();
     const get = holdGet();

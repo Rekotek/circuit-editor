@@ -172,11 +172,19 @@ export class SyncEngine {
     if (entry?.dirty) return { doc: entry.doc, offline: false, dirty: true };
     try {
       const { meta, doc } = await this.api.getDocument(id);
-      await this.queue(this.locks, id, async () => {
-        if (!latest() || this.moved.has(id)) return;
+      return await this.queue(this.locks, id, async () => {
+        const read = { doc, offline: false, dirty: false };
+        if (!latest()) return read;
+        // It may have become a copy while the answer was on its way: this is the original.
+        this.moved.delete(id);
+        this.conflicts.delete(id);
+        // A change made meanwhile (in another tab) wins, as above, on the revision it was made from.
+        const current = await this.cache.get(id);
+        if (current?.dirty) {
+          this.bases.set(id, current.base);
+          return { doc: current.doc, offline: false, dirty: true };
+        }
         this.bases.set(id, meta.revision);
-        // A change made in another tab meanwhile is not replaced by what was just read.
-        if ((await this.cache.get(id))?.dirty) return;
         await this.cache.put({
           id,
           doc,
@@ -185,8 +193,8 @@ export class SyncEngine {
           themeId: meta.themeId,
           dirty: false,
         });
+        return read;
       });
-      return { doc, offline: false, dirty: false };
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         return this.queue(this.locks, id, async () => {
