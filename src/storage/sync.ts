@@ -75,6 +75,8 @@ export class SyncEngine {
   private readonly conflicts = new Map<string, Extract<PushResult, { kind: 'conflict' }>>();
   /** What this tab wrote last for each document: tells its own change from another tab's. */
   private readonly written = new Map<string, Doc>();
+  /** The latest opening of each document: the answer to an earlier one comes too late. */
+  private readonly openings = new Map<string, number>();
   private unreported: Reportable[] = [];
 
   constructor(
@@ -151,6 +153,11 @@ export class SyncEngine {
    * otherwise the server copy, otherwise the cached one. Null: there is no such document.
    */
   async open(id: string): Promise<Opened | null> {
+    const opening = (this.openings.get(id) ?? 0) + 1;
+    this.openings.set(id, opening);
+    // An opening the author has left still gets its answer; by then the document may be open
+    // again, and what it is edited from must not change under the editor.
+    const latest = () => this.openings.get(id) === opening;
     // With nothing in between: a send of the same document may be under way, and it moves the
     // entry to a copy or confirms it. The send itself is not waited for: it may hang.
     const entry = await this.queue(this.locks, id, async () => {
@@ -165,12 +172,13 @@ export class SyncEngine {
     if (entry?.dirty) return { doc: entry.doc, offline: false, dirty: true };
     try {
       const { meta, doc } = await this.api.getDocument(id);
-      this.bases.set(id, meta.revision);
-      await this.mutate(id, async (target, current) => {
+      await this.queue(this.locks, id, async () => {
+        if (!latest() || this.moved.has(id)) return;
+        this.bases.set(id, meta.revision);
         // A change made in another tab meanwhile is not replaced by what was just read.
-        if (current?.dirty) return;
+        if ((await this.cache.get(id))?.dirty) return;
         await this.cache.put({
-          id: target,
+          id,
           doc,
           meta,
           base: meta.revision,
@@ -181,11 +189,19 @@ export class SyncEngine {
       return { doc, offline: false, dirty: false };
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        await this.cache.delete(id);
-        return null;
+        return this.queue(this.locks, id, async () => {
+          const current = await this.cache.get(id);
+          if (current?.dirty) {
+            // A change that waits is kept: sending it makes a copy.
+            if (latest()) this.bases.set(id, current.base);
+            return { doc: current.doc, offline: false, dirty: true };
+          }
+          if (latest()) await this.cache.delete(id);
+          return null;
+        });
       }
       if (isUnreachable(e) && entry) {
-        this.bases.set(id, entry.base);
+        if (latest()) this.bases.set(id, entry.base);
         return { doc: entry.doc, offline: true, dirty: false };
       }
       throw e;

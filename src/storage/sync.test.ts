@@ -355,6 +355,45 @@ describe('SyncEngine (ACCEPTANCE stage 3: «Конфликт», «Нет сет�
     expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
   });
 
+  /** The next read of a document is answered only on `release`, with what the server has by then. */
+  function holdGet(): { release: () => void } {
+    const getDocument = api.getDocument.bind(api);
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    api.getDocument = async (id) => {
+      api.getDocument = getDocument;
+      await held;
+      return getDocument(id);
+    };
+    return { release };
+  }
+
+  it('a late answer to an abandoned opening does not let the next change overwrite a newer copy', async () => {
+    await onServer();
+    const get = holdGet();
+    const abandoned = engine.open('d1');
+    await engine.open('d1');
+    api.serverEdit('d1', titled('Чужая правка'));
+    get.release();
+    await abandoned;
+    // The editor shows revision 1: its change must not go out as one over revision 2.
+    await engine.saveLocal('d1', titled('Моя правка'));
+    expect(await engine.push('d1')).toMatchObject({ kind: 'conflict', id: 'new1' });
+    expect(api.docs.get('d1')?.doc.title).toBe('Чужая правка');
+  });
+
+  it('deleted elsewhere while it is being opened: a change that waits is kept', async () => {
+    await onServer();
+    const get = holdGet();
+    const opening = engine.open('d1');
+    await engine.saveLocal('d1', titled('Моя правка'));
+    await api.deleteDocument('d1');
+    get.release();
+    expect(await opening).toEqual({ doc: titled('Моя правка'), offline: false, dirty: true });
+    expect(await engine.push('d1')).toMatchObject({ kind: 'conflict', id: 'new1' });
+    expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+  });
+
   it('a broken cache record is not a document', () => {
     const d = titled('Мигалка');
     expect(entryFrom({ id: 'd1', doc: d, meta: null, themeId: null, dirty: true })?.doc).toEqual(d);
