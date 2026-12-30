@@ -522,19 +522,32 @@ test('the preview downloads the sheet it shows; warnings come over it, Esc goes 
   await page.getByTestId('preview').click();
   const button = page.getByTestId('preview-download');
   await page.screenshot({ path: `${OUT}/preview-download-${browserName}.png` });
-  const size = async () => {
-    const [sheet] = await inspectPdf(await exportBytes(page, 'preview-download'));
-    return [Math.round(sheet!.widthMm), Math.round(sheet!.heightMm)];
+  const sheet = async () => {
+    const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    const [pdf] = await inspectPdf(new Uint8Array(readFileSync(await file.path())));
+    return {
+      name: file.suggestedFilename().normalize('NFC'),
+      size: [Math.round(pdf!.widthMm), Math.round(pdf!.heightMm)],
+      texts: pdf!.texts.map((t) => t.str),
+      dashed: pdf!.paths.filter((p) => p.dashed).length,
+    };
   };
-  expect(await size()).toEqual([210, 148]);
+  const { title } = stage2Doc();
+  const { studentFile, twoUpFile, controlSheet } = ui.editor;
+  const single = await sheet();
+  expect(single).toMatchObject({ name: `${title}.pdf`, size: [210, 148] });
+  expect(single.texts).toContain('220');
   await page.getByTestId('preview-student').check();
-  const [pupil] = await inspectPdf(await exportBytes(page, 'preview-download'));
-  expect(pupil!.texts.map((t) => t.str)).not.toContain('220 Ω');
+  const pupil = await sheet();
+  expect(pupil.name).toBe(`${title} — ${studentFile}.pdf`);
+  expect(pupil.texts).not.toContain('220');
   await page.getByTestId('preview-two-up').check();
-  expect(await size()).toEqual([210, 297]);
+  const twoUp = { name: `${title} — ${studentFile} — ${twoUpFile}.pdf`, size: [210, 297] };
+  expect(await sheet()).toMatchObject({ ...twoUp, dashed: 1 });
+  await page.getByTestId('preview-cut-mark').uncheck();
+  expect(await sheet()).toMatchObject({ ...twoUp, dashed: 0 });
   await page.getByTestId('preview-control').check();
-  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
-  expect(file.suggestedFilename().normalize('NFC')).toBe(`${ui.editor.controlSheet}.pdf`);
+  expect(await sheet()).toMatchObject({ name: `${controlSheet}.pdf`, size: [210, 297] });
   // The window stays for the next download.
   await expect(page.getByTestId('preview-svg')).toBeVisible();
   await page.getByTestId('preview-close').click();

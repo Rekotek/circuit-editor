@@ -148,3 +148,22 @@ for (const [name, change] of Object.entries(extremes)) {
     expect(errors).toEqual([]);
   });
 }
+
+test('a browser without IndexedDB, no connection: "open again" keeps the unsent change', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('refused on purpose', 'InvalidStateError');
+    };
+  });
+  await openWith(page, stage2Doc());
+  await page.route('**/api/**', (r) => r.abort('internetdisconnected'));
+  const title = `В памяти ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(title);
+  await page.getByTestId('title-input').press('Enter');
+  await breakEditor(page);
+  await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('canvas')).toBeVisible();
+  await expect(page.getByTestId('doc-title')).toHaveText(title);
+});

@@ -30,10 +30,7 @@ export class ErrorBoundary extends Component<Props, { error: unknown; failed: bo
   }
 }
 
-/**
- * "Open again" loads the page and does not reset the boundary: the page behind it still holds
- * the schematic as it was opened, and drawing from that would bring back an old version.
- */
+/** "Open again" never just resets the boundary: that would draw the same broken state. */
 function CrashScreen({ error, editor }: { error: unknown; editor: Props['editor'] }): ReactElement {
   return (
     <main className="crash" role="alert" data-testid="crash">

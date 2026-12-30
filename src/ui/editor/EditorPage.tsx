@@ -82,6 +82,7 @@ const UNFITTED: Viewport = { scale: 0.04, ox: 0, oy: 0 };
 /** Fonts and the document (server, or the cache without a connection), then the editor. */
 export function EditorPage({ id }: { id: string }): ReactElement {
   const [loaded, setLoaded] = useState<Loaded>();
+  const [attempt, setAttempt] = useState(0);
   const currentRef = useRef<Current>(null);
   useEffect(() => {
     let live = true;
@@ -104,7 +105,7 @@ export function EditorPage({ id }: { id: string }): ReactElement {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, attempt]);
   if (!loaded) return <p className="loading">{ui.editor.loading}</p>;
   if (loaded.kind !== 'ready') {
     return (
@@ -122,8 +123,15 @@ export function EditorPage({ id }: { id: string }): ReactElement {
       editor={{
         // Not the cache: a conflict found after the crash moves the entry to a copy.
         saveFile: () => saveAsFile(currentRef.current?.() ?? { id, doc: opened.doc }),
-        // A conflict or a refusal nobody saw is told by the list; a page load would forget it.
-        reopen: () => (engine.hasUnreported() ? navigate('/') : window.location.reload()),
+        reopen: () => {
+          // A conflict or a refusal nobody saw is told by the list.
+          if (engine.hasUnreported()) return navigate('/');
+          // Read again, as on opening: `opened` is the schematic before this visit's changes. No
+          // page load: a browser without IndexedDB keeps unsent changes in the page's memory.
+          currentRef.current = null;
+          setLoaded(undefined);
+          setAttempt((n) => n + 1);
+        },
         leave: () => navigate('/'),
       }}
     >
@@ -609,7 +617,13 @@ function Editor({
             </span>
           )}
         </span>
-        <button onClick={() => setPreview(true)} data-testid="preview">
+        <button
+          onClick={() => {
+            setPdfError(undefined);
+            setPreview(true);
+          }}
+          data-testid="preview"
+        >
           {ui.editor.preview}
         </button>
         <Menu label={`${ui.editor.download} ▾`} testId="export-menu" buttonClass="primary">
