@@ -8,7 +8,15 @@ import { circuitDoc } from '../src/test-support/fixtures.ts';
 import { ui } from '../src/ui/strings.ts';
 import '../src/ui/editor/debug-hook.ts';
 import { inspectPdf } from '../src/test-support/pdf-inspect.ts';
-import { clickAt, exportBytes, getDoc, openWith, pin, watchErrors } from './helpers.ts';
+import {
+  clickAt,
+  exportBytes,
+  getDoc,
+  openSheetStyle,
+  openWith,
+  pin,
+  watchErrors,
+} from './helpers.ts';
 
 const revision = (page: Page): Promise<number> =>
   page.evaluate(() => window.ecdeDebug!.store.getState().revision);
@@ -35,6 +43,7 @@ test('part size (ADR-031): parts grow, wires stay on their pins, a new wire take
   const widthsAt100 = await widths();
   const r0 = await revision(page);
 
+  await openSheetStyle(page);
   await page.getByTestId('part-scale').selectOption('200');
   const big = await getDoc(page);
   expect(big.style.partScale).toBe(200);
@@ -71,6 +80,7 @@ test('part size: a size the layout has no room for is refused with a message', a
   const example = EXAMPLES.find((e) => e.file === 'branches-and-node')!;
   // Its own title: stage4.spec.ts expects one schematic named like the example.
   await openWith(page, { ...example.build(), title: 'Размер деталей: нет места' });
+  await openSheetStyle(page);
   await page.getByTestId('part-scale').selectOption('200');
   await expect(
     page.getByText(`${ui.editor.errors['parts-crowded']}: R1, VD1, Земля`).first(),

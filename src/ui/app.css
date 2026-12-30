@@ -428,6 +428,45 @@ a {
   gap: 4px;
   margin-bottom: 10px;
 }
+/* A foldable group of the sheet's properties (ADR-050). */
+.panel h2 .fold {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+}
+.panel h2 .fold .arrow {
+  display: inline-block;
+  transition: transform 0.12s;
+}
+.panel h2 .fold[aria-expanded='true'] .arrow {
+  transform: rotate(90deg);
+}
+.panel .with-help {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.panel .with-help > :first-child {
+  flex: 1;
+  margin-bottom: 0;
+}
+.panel .help {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--muted);
+}
 .panel .column {
   display: flex;
   flex-direction: column;

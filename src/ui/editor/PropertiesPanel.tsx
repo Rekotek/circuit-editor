@@ -46,6 +46,8 @@ import {
 } from '../../model/document.ts';
 import { ui } from '../strings.ts';
 import { MmField, TextField } from './fields.tsx';
+import { WithHelp } from './Help.tsx';
+import { loadSheetStyleOpen, saveSheetStyleOpen } from './sheet-style-open.ts';
 import { ThemeField } from './ThemeField.tsx';
 import type { DocTheme } from './use-doc-theme.ts';
 import { useEditor } from './use-editor.ts';
@@ -71,39 +73,44 @@ function SheetProps({
 }): ReactElement {
   const { message } = useEditor(store);
   const titleError = message?.code === 'title-empty';
+  const [styleOpen, setStyleOpen] = useState(loadSheetStyleOpen);
+  const toggleStyle = () => {
+    setStyleOpen(!styleOpen);
+    saveSheetStyleOpen(!styleOpen);
+  };
   return (
-    <section>
-      <h2>{ui.editor.sheet}</h2>
-      {/* First thing in the panel: at its bottom the author did not notice it (2026-11-27). */}
-      <SymbolUpdate store={store} doc={doc} />
-      <label>
-        {ui.editor.title}
-        <TextField
-          value={doc.title}
-          onCommit={(t) => store.run(setTitle(t))}
-          onPreview={live(store, setTitle)}
-          invalid={titleError}
-          maxLength={MAX_TITLE_LENGTH}
-          testId="title-input"
-        />
-      </label>
-      {titleError && (
-        <p className="error" role="alert">
-          {ui.editor.errors['title-empty']}
-        </p>
-      )}
-      <label>
-        {ui.editor.subtitle}
-        <TextField
-          value={doc.subtitle}
-          onCommit={(t) => store.run(setSubtitle(t))}
-          onPreview={live(store, setSubtitle)}
-          maxLength={MAX_TITLE_LENGTH}
-          testId="subtitle-input"
-        />
-      </label>
-      <ThemeField theme={theme} />
-      <div className="pair">
+    <>
+      <section>
+        <h2>{ui.editor.card}</h2>
+        {/* First thing in the panel: at its bottom the author did not notice it (2026-11-27). */}
+        <SymbolUpdate store={store} doc={doc} />
+        <label>
+          {ui.editor.title}
+          <TextField
+            value={doc.title}
+            onCommit={(t) => store.run(setTitle(t))}
+            onPreview={live(store, setTitle)}
+            invalid={titleError}
+            maxLength={MAX_TITLE_LENGTH}
+            testId="title-input"
+          />
+        </label>
+        {titleError && (
+          <p className="error" role="alert">
+            {ui.editor.errors['title-empty']}
+          </p>
+        )}
+        <label>
+          {ui.editor.subtitle}
+          <TextField
+            value={doc.subtitle}
+            onCommit={(t) => store.run(setSubtitle(t))}
+            onPreview={live(store, setSubtitle)}
+            maxLength={MAX_TITLE_LENGTH}
+            testId="subtitle-input"
+          />
+        </label>
+        <ThemeField theme={theme} />
         <label>
           {ui.editor.lang}
           <select
@@ -115,36 +122,53 @@ function SheetProps({
             <option value="lv">{ui.editor.langLv}</option>
           </select>
         </label>
-        <label>
-          {ui.editor.format}
-          <select
-            value={doc.page.format}
-            onChange={(e) =>
-              store.run(setPage({ ...doc.page, format: e.target.value as 'A4' | 'A5' }))
-            }
-            data-testid="page-format"
-          >
-            <option value="A5">A5</option>
-            <option value="A4">A4</option>
-          </select>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={doc.bom.visible}
+            onChange={(e) => store.run(setBom({ visible: e.target.checked }))}
+            data-testid="bom-visible"
+          />
+          {ui.editor.bomShow}
         </label>
-      </div>
-      <div className="pair">
-        <label>
-          {ui.editor.orientation}
-          <select
-            value={doc.page.orientation}
-            onChange={(e) =>
-              store.run(
-                setPage({ ...doc.page, orientation: e.target.value as 'portrait' | 'landscape' }),
-              )
-            }
-            data-testid="page-orientation"
-          >
-            <option value="landscape">{ui.editor.landscape}</option>
-            <option value="portrait">{ui.editor.portrait}</option>
-          </select>
-        </label>
+        <WithHelp text={ui.editor.renumberHint} about={ui.editor.renumber} testId="renumber-help">
+          <button onClick={() => store.run(renumberParts())} data-testid="renumber">
+            {ui.editor.renumber}
+          </button>
+        </WithHelp>
+      </section>
+      <section>
+        <h2>{ui.editor.sheet}</h2>
+        <div className="pair">
+          <label>
+            {ui.editor.format}
+            <select
+              value={doc.page.format}
+              onChange={(e) =>
+                store.run(setPage({ ...doc.page, format: e.target.value as 'A4' | 'A5' }))
+              }
+              data-testid="page-format"
+            >
+              <option value="A5">A5</option>
+              <option value="A4">A4</option>
+            </select>
+          </label>
+          <label>
+            {ui.editor.orientation}
+            <select
+              value={doc.page.orientation}
+              onChange={(e) =>
+                store.run(
+                  setPage({ ...doc.page, orientation: e.target.value as 'portrait' | 'landscape' }),
+                )
+              }
+              data-testid="page-orientation"
+            >
+              <option value="landscape">{ui.editor.landscape}</option>
+              <option value="portrait">{ui.editor.portrait}</option>
+            </select>
+          </label>
+        </div>
         <label>
           {ui.editor.margin}
           <MmField
@@ -158,74 +182,87 @@ function SheetProps({
             testId="margin-input"
           />
         </label>
-      </div>
-      <label>
-        {ui.editor.base}
-        <MmField
-          value={doc.style.base}
-          min={5}
-          max={200}
-          step={5}
-          digits={2}
-          onCommit={(v) => store.run(setBase(v))}
-          onPreview={live(store, setBase)}
-          testId="base-input"
-        />
-      </label>
-      <p className="hint">{ui.editor.baseHint}</p>
-      <label>
-        {ui.editor.partScale}
-        <select
-          value={doc.style.partScale}
-          onChange={(e) => store.run(setPartScale(Number(e.target.value) as PartScale))}
-          data-testid="part-scale"
-        >
-          {PART_SCALES.map((s) => (
-            <option key={s} value={s}>
-              {s} %
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="hint">{ui.editor.partScaleHint}</p>
-      <label>
-        {ui.editor.labelSize}
-        <MmField
-          value={doc.text.labelSize}
-          min={MIN_FONT_SIZE}
-          max={MAX_FONT_SIZE}
-          step={50}
-          onCommit={(labelSize) => store.run(setFontSizes({ labelSize }))}
-          onPreview={live(store, (labelSize: number) => setFontSizes({ labelSize }))}
-          testId="label-size-input"
-        />
-      </label>
-      <label>
-        {ui.editor.textSize}
-        <MmField
-          value={doc.text.textSize}
-          min={MIN_FONT_SIZE}
-          max={MAX_FONT_SIZE}
-          step={50}
-          onCommit={(textSize) => store.run(setFontSizes({ textSize }))}
-          onPreview={live(store, (textSize: number) => setFontSizes({ textSize }))}
-          testId="text-size-input"
-        />
-      </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={doc.bom.visible}
-          onChange={(e) => store.run(setBom({ visible: e.target.checked }))}
-          data-testid="bom-visible"
-        />
-        {ui.editor.bomShow}
-      </label>
-      <button onClick={() => store.run(renumberParts())} data-testid="renumber">
-        {ui.editor.renumber}
-      </button>
-      <p className="hint">{ui.editor.renumberHint}</p>
-    </section>
+      </section>
+      <section>
+        <h2>
+          <button
+            type="button"
+            className="fold"
+            aria-expanded={styleOpen}
+            onClick={toggleStyle}
+            data-testid="sheet-style"
+          >
+            <span className="arrow" aria-hidden>
+              ▸
+            </span>
+            {ui.editor.style}
+          </button>
+        </h2>
+        {styleOpen && (
+          <>
+            <WithHelp text={ui.editor.baseHint} about={ui.editor.base} testId="base-help">
+              <label>
+                {ui.editor.base}
+                <MmField
+                  value={doc.style.base}
+                  min={5}
+                  max={200}
+                  step={5}
+                  digits={2}
+                  onCommit={(v) => store.run(setBase(v))}
+                  onPreview={live(store, setBase)}
+                  testId="base-input"
+                />
+              </label>
+            </WithHelp>
+            <WithHelp
+              text={ui.editor.partScaleHint}
+              about={ui.editor.partScale}
+              testId="part-scale-help"
+            >
+              <label>
+                {ui.editor.partScale}
+                <select
+                  value={doc.style.partScale}
+                  onChange={(e) => store.run(setPartScale(Number(e.target.value) as PartScale))}
+                  data-testid="part-scale"
+                >
+                  {PART_SCALES.map((s) => (
+                    <option key={s} value={s}>
+                      {s} %
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </WithHelp>
+            <label>
+              {ui.editor.labelSize}
+              <MmField
+                value={doc.text.labelSize}
+                min={MIN_FONT_SIZE}
+                max={MAX_FONT_SIZE}
+                step={50}
+                onCommit={(labelSize) => store.run(setFontSizes({ labelSize }))}
+                onPreview={live(store, (labelSize: number) => setFontSizes({ labelSize }))}
+                testId="label-size-input"
+              />
+            </label>
+            <label>
+              {ui.editor.textSize}
+              <MmField
+                value={doc.text.textSize}
+                min={MIN_FONT_SIZE}
+                max={MAX_FONT_SIZE}
+                step={50}
+                onCommit={(textSize) => store.run(setFontSizes({ textSize }))}
+                onPreview={live(store, (textSize: number) => setFontSizes({ textSize }))}
+                testId="text-size-input"
+              />
+            </label>
+          </>
+        )}
+      </section>
+    </>
   );
 }
 

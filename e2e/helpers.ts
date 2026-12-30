@@ -66,6 +66,12 @@ export async function openWith(page: Page, doc: unknown): Promise<string> {
   return id;
 }
 
+/** Unfold «Оформление» of the sheet's properties: line width, part size, font sizes. */
+export async function openSheetStyle(page: Page): Promise<void> {
+  const fold = page.getByTestId('sheet-style');
+  if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click();
+}
+
 export const docId = (page: Page): Promise<string> =>
   page.evaluate(() => window.ecdeDebug!.docId());
 
