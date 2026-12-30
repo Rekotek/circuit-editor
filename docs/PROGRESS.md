@@ -384,8 +384,8 @@
 | 2026-12-25 | Меню действий, подсказка инструмента, «выделить всё» (ADR-048) | `a2abd96`; Worker `e93523b3` | `git show a2abd96:docs/plans/editor-ux.md` |
 | 2026-12-27 | Подготовка публичного репозитория | `2e43b61` (в архиве) | `git show 2e43b61:docs/plans/public-repo.md` (в архиве) |
 | 2026-12-28 | README на английском и русском, кнопка Sponsor | `daa6774` | — |
-| 2026-12-30 | Экран ошибки вместо пустой страницы; проверка огромных значений (ADR-049) | `feat/error-screen` | `git show 22375f8:docs/plans/error-screen.md` |
-| 2026-12-30 | Первый экран нового ученика | `feat/first-screen` | `git show 9022f1f:docs/plans/first-screen.md` |
-| 2026-12-30 | «Скачать PDF» в предпросмотре | `feat/preview-pdf` | `git show 46cdaea:docs/plans/preview-pdf.md` |
+| 2026-12-30 | Экран ошибки вместо пустой страницы; проверка огромных значений (ADR-049) | `55bbb9b`; Worker `fd576cb0` | `git show 22375f8:docs/plans/error-screen.md` |
+| 2026-12-30 | Первый экран нового ученика | `55bbb9b`; Worker `fd576cb0` | `git show 9022f1f:docs/plans/first-screen.md` |
+| 2026-12-30 | «Скачать PDF» в предпросмотре | `55bbb9b`; Worker `fd576cb0` | `git show 46cdaea:docs/plans/preview-pdf.md` |
 
 Промпты этапов 0–5: `git show ab18e8b:prompts/<файл>` (`00-stage0-skeleton.md` … `05-deploy.md`).
