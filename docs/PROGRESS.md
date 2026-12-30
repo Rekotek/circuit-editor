@@ -427,9 +427,9 @@
 | 2026-12-30 | Экран ошибки вместо пустой страницы; проверка огромных значений (ADR-049) | `55bbb9b`; Worker `fd576cb0` | `git show 22375f8:docs/plans/error-screen.md` |
 | 2026-12-30 | Первый экран нового ученика | `55bbb9b`; Worker `fd576cb0` | `git show 9022f1f:docs/plans/first-screen.md` |
 | 2026-12-30 | «Скачать PDF» в предпросмотре | `55bbb9b`; Worker `fd576cb0` | `git show 46cdaea:docs/plans/preview-pdf.md` |
-| 2026-12-31 | Возврат в схему во время конфликта | ветка `fix/reopen-after-conflict` | `git show 141b8e3:docs/plans/reopen-after-conflict.md` |
-| 2026-12-31 | Подсказки к инструментам, окно «Клавиши» | ветка `feat/tool-hints` | `git log -- docs/plans/tool-hints.md` |
-| 2026-12-31 | Панель свойств листа группами (ADR-050) | ветка `feat/sheet-panel` | `git log -- docs/plans/sheet-panel.md` |
-| 2026-12-31 | Мелкие находки ревью | ветка `fix/small-findings` | `git log -- docs/plans/small-findings.md` |
+| 2026-12-31 | Возврат в схему во время конфликта | ветка `fix/reopen-after-conflict` (`8dcc603`) | `git show c49d473:docs/plans/reopen-after-conflict.md` |
+| 2026-12-31 | Подсказки к инструментам, окно «Клавиши» | ветка `feat/tool-hints` (`ae47a50`) | `git show c49d473:docs/plans/tool-hints.md` |
+| 2026-12-31 | Панель свойств листа группами (ADR-050) | ветка `feat/sheet-panel` (`ffa49a4`) | `git show c49d473:docs/plans/sheet-panel.md` |
+| 2026-12-31 | Мелкие находки ревью | ветка `fix/small-findings` (`c49d473`) | `git show c49d473:docs/plans/small-findings.md` |
 
 Промпты этапов 0–5: `git show ab18e8b:prompts/<файл>` (`00-stage0-skeleton.md` … `05-deploy.md`).
