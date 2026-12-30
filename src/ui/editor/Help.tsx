@@ -27,7 +27,7 @@ export function WithHelp({
           type="button"
           className="help"
           aria-expanded={open}
-          aria-controls={id}
+          aria-controls={open ? id : undefined}
           aria-label={ui.editor.help(about)}
           title={ui.editor.help(about)}
           onClick={() => setOpen(!open)}

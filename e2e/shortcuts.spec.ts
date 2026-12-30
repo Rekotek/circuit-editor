@@ -24,7 +24,7 @@ test('the window with the keys: opens, keeps the editor still, closes', async ({
   const dialog = page.getByTestId('shortcuts');
   await page.keyboard.press('ControlOrMeta+KeyA');
   await page.getByTestId('shortcuts-open').click();
-  await expect(dialog).toContainText('Повернуть на 90°');
+  await expect(dialog).toContainText('Повернуть деталь на 90°');
   await page.screenshot({ path: `test-results/shortcuts-${browserName}.png` });
   // The editor behind the window does not react.
   await page.keyboard.press('Delete');
@@ -38,7 +38,9 @@ test('the window with the keys: opens, keeps the editor still, closes', async ({
   await expect(page.getByTestId('tool-wire')).toHaveClass(/active/);
 
   await page.getByTestId('shortcuts-open').click();
-  await page.getByTestId('shortcuts-close').click();
+  // Space presses the focused button, as in any window.
+  await expect(page.getByTestId('shortcuts-close')).toBeFocused();
+  await page.keyboard.press('Space');
   await expect(dialog).toHaveCount(0);
   await page.getByTestId('shortcuts-open').click();
   await page.mouse.click(5, 500);

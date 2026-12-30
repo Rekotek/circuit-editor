@@ -1036,7 +1036,7 @@ button.active,
 .shortcuts-dialog dl {
   display: grid;
   /* The same columns in every group. */
-  grid-template-columns: 290px auto;
+  grid-template-columns: minmax(0, 290px) auto;
   gap: 5px 16px;
   margin: 0;
 }

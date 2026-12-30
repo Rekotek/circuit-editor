@@ -724,7 +724,6 @@ function Editor({
         />
       </main>
       <PropertiesPanel store={store} theme={theme} />
-      {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
       {preview && (
         <PreviewDialog
           doc={st.doc}
@@ -746,6 +745,7 @@ function Editor({
           onExport={() => void doExport(pending.mode)}
         />
       )}
+      {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
       {/* The last: over any window that was open when the conflict was found. */}
       {conflict && (
         <ConflictDialog

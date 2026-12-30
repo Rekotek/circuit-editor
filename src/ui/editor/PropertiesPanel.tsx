@@ -75,6 +75,9 @@ function SheetProps({
   const titleError = message?.code === 'title-empty';
   const [styleOpen, setStyleOpen] = useState(loadSheetStyleOpen);
   const toggleStyle = () => {
+    // A field being edited commits on blur before it goes, even if the press took no focus.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active.tagName === 'INPUT') active.blur();
     setStyleOpen(!styleOpen);
     saveSheetStyleOpen(!styleOpen);
   };
