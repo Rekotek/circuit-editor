@@ -106,6 +106,26 @@ export function EditorPage({ id }: { id: string }): ReactElement {
       live = false;
     };
   }, [id, attempt]);
+  /**
+   * After a crash: read the schematic again, as on opening (`opened` is from before this visit's
+   * changes). No page load: a browser without IndexedDB keeps unsent changes in its memory.
+   */
+  const reopen = async () => {
+    // A conflict moves the editor on to a copy while `id` stays the original's.
+    const openId = currentRef.current?.().id ?? id;
+    const address = window.location.pathname;
+    // What the crashed editor was sending comes first: it may still turn out to be a conflict.
+    await engine.push(openId);
+    if (window.location.pathname !== address) return;
+    // A conflict or a refusal nobody saw is told by the list.
+    if (engine.hasUnreported()) navigate('/');
+    else if (openId !== id) navigate(docPath(openId), { replace: true });
+    else {
+      currentRef.current = null;
+      setLoaded(undefined);
+      setAttempt((n) => n + 1);
+    }
+  };
   if (!loaded) return <p className="loading">{ui.editor.loading}</p>;
   if (loaded.kind !== 'ready') {
     return (
@@ -123,15 +143,7 @@ export function EditorPage({ id }: { id: string }): ReactElement {
       editor={{
         // Not the cache: a conflict found after the crash moves the entry to a copy.
         saveFile: () => saveAsFile(currentRef.current?.() ?? { id, doc: opened.doc }),
-        reopen: () => {
-          // A conflict or a refusal nobody saw is told by the list.
-          if (engine.hasUnreported()) return navigate('/');
-          // Read again, as on opening: `opened` is the schematic before this visit's changes. No
-          // page load: a browser without IndexedDB keeps unsent changes in the page's memory.
-          currentRef.current = null;
-          setLoaded(undefined);
-          setAttempt((n) => n + 1);
-        },
+        reopen,
         leave: () => navigate('/'),
       }}
     >

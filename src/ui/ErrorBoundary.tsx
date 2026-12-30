@@ -1,4 +1,4 @@
-import { Component, type ReactElement, type ReactNode } from 'react';
+import { Component, useState, type ReactElement, type ReactNode } from 'react';
 import { ui } from './strings.ts';
 
 const C = ui.crash;
@@ -8,7 +8,7 @@ interface Props {
   /** The ways out of a crashed editor. Other pages have nothing to lose: they load again. */
   readonly editor?: {
     readonly saveFile: () => void;
-    readonly reopen: () => void;
+    readonly reopen: () => Promise<void>;
     readonly leave: () => void;
   };
 }
@@ -32,6 +32,16 @@ export class ErrorBoundary extends Component<Props, { error: unknown; failed: bo
 
 /** "Open again" never just resets the boundary: that would draw the same broken state. */
 function CrashScreen({ error, editor }: { error: unknown; editor: Props['editor'] }): ReactElement {
+  const [busy, setBusy] = useState(false);
+  const reopen = async () => {
+    if (!editor) return window.location.reload();
+    setBusy(true);
+    try {
+      await editor.reopen();
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <main className="crash" role="alert" data-testid="crash">
       <h1>{C.title}</h1>
@@ -44,7 +54,8 @@ function CrashScreen({ error, editor }: { error: unknown; editor: Props['editor'
         )}
         <button
           className="btn btn-primary"
-          onClick={editor?.reopen ?? (() => window.location.reload())}
+          onClick={() => void reopen()}
+          disabled={busy}
           data-testid="crash-reload"
         >
           {C.reload}

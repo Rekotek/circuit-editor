@@ -62,12 +62,7 @@ test('a conflict found after the crash: the file has the change, the list tells 
   page,
 }) => {
   const id = await openWith(page, stage2Doc());
-  // Another computer saves the same schematic; this tab does not know yet.
-  const res = await page.request.put(`/api/documents/${id}`, {
-    headers: { 'If-Match': '1' },
-    data: { body: { ...stage2Doc(), title: 'С другого компьютера' } },
-  });
-  expect(res.status()).toBe(200);
+  await saveElsewhere(page, id);
   const title = `Моя правка ${uniqueId()}`;
   await page.getByTestId('title-input').fill(title);
   // The copy reaches the server: the conflict has been settled behind the screen.
@@ -79,6 +74,57 @@ test('a conflict found after the crash: the file has the change, the list tells 
   expect((await savedFile(page)).document.title).toBe(title);
 
   await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('library-away')).toContainText(title);
+});
+
+/** Another computer saves the same schematic; this tab does not know yet. */
+async function saveElsewhere(page: Page, id: string): Promise<void> {
+  const res = await page.request.put(`/api/documents/${id}`, {
+    headers: { 'If-Match': '1' },
+    data: { body: { ...stage2Doc(), title: 'С другого компьютера' } },
+  });
+  expect(res.status()).toBe(200);
+}
+
+test('a crash after a conflict that was shown: "open again" opens the copy, not the original', async ({
+  page,
+}) => {
+  const id = await openWith(page, stage2Doc());
+  await saveElsewhere(page, id);
+  const title = `Копия ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(title);
+  await page.getByTestId('title-input').press('Enter');
+  await page.getByTestId('conflict-dismiss').click();
+  const address = page.url();
+  expect(address).not.toContain(id);
+  await breakEditor(page);
+  await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('canvas')).toBeVisible();
+  await expect(page.getByTestId('doc-title')).toContainText(title);
+  expect(page.url()).toBe(address);
+});
+
+test('"open again" waits for a conflict that is still being settled', async ({ page }) => {
+  const id = await openWith(page, stage2Doc());
+  await saveElsewhere(page, id);
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let copySent = false;
+  await page.route('**/api/documents/*', async (route) => {
+    if (route.request().method() === 'PUT' && !route.request().url().endsWith(id)) {
+      copySent = true;
+      await held;
+    }
+    await route.continue();
+  });
+  const title = `Медленная сеть ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(title);
+  await page.getByTestId('title-input').press('Enter');
+  await breakEditor(page);
+  await expect.poll(() => copySent).toBe(true);
+  await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('crash-reload')).toBeDisabled();
+  release();
   await expect(page.getByTestId('library-away')).toContainText(title);
 });
 
