@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { Doc } from '../src/model/document.ts';
 import { stage2Doc } from '../src/test-support/fixtures.ts';
 import '../src/ui/editor/debug-hook.ts';
+import { ui } from '../src/ui/strings.ts';
 import { createOnServer, openDoc, openWith, serverDoc, uniqueId, watchErrors } from './helpers.ts';
 
 /** ADR-049: a failure while drawing shows a screen with a way out, not an empty page. */
@@ -124,6 +125,7 @@ test('"open again" waits for a conflict that is still being settled', async ({ p
   await expect.poll(() => copySent).toBe(true);
   await page.getByTestId('crash-reload').click();
   await expect(page.getByTestId('crash-reload')).toBeDisabled();
+  await expect(page.getByTestId('crash-waiting')).toHaveText(ui.crash.waiting);
   release();
   await expect(page.getByTestId('library-away')).toContainText(title);
 });
@@ -163,6 +165,43 @@ test('left and opened again while the copy of a conflict is being sent: the copy
   expect((await serverDoc(page, copyId)).body.title).toContain(mine);
   await page.getByTestId('to-library').click();
   await expect(page.getByTestId('library-away')).toContainText(mine);
+});
+
+test('a change the server refuses after the crash: "open again" leads to the list, which tells', async ({
+  page,
+}) => {
+  const id = await openWith(page, stage2Doc());
+  await page.route(`**/api/documents/${id}`, (route) =>
+    route.request().method() === 'PUT'
+      ? route.fulfill({ status: 413, json: { error: 'too-large' } })
+      : route.continue(),
+  );
+  const title = `Отказ ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(title);
+  await page.getByTestId('title-input').press('Enter');
+  await breakEditor(page);
+  await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('library-away')).toContainText(ui.library.refusedWhileAway);
+  // The change is still on this computer, and goes out once the server takes it.
+  await page.unroute(`**/api/documents/${id}`);
+  await openDoc(page, id);
+  await expect(page.getByTestId('doc-title')).toHaveText(title);
+  await expect.poll(async () => (await serverDoc(page, id)).body.title).toBe(title);
+});
+
+test('a conflict found while the preview is open: its window is on top', async ({ page }) => {
+  const id = await openWith(page, stage2Doc());
+  await saveElsewhere(page, id);
+  await page.getByTestId('title-input').fill(`Моя правка ${uniqueId()}`);
+  await page.getByTestId('title-input').press('Enter');
+  await page.getByTestId('preview').click();
+  // A click reaches the button only when nothing lies over it.
+  await page.getByTestId('conflict-dismiss').click();
+  await expect(page.getByTestId('conflict-notice')).toHaveCount(0);
+  const preview = page.getByRole('dialog', { name: ui.editor.previewTitle });
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
 });
 
 test('a crash while opening: the file has the schematic, the list is one click away', async ({

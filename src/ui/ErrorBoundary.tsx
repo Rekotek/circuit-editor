@@ -73,6 +73,11 @@ function CrashScreen({ error, editor }: { error: unknown; editor: Props['editor'
           {C.home}
         </a>
       </div>
+      {busy && (
+        <p role="status" data-testid="crash-waiting">
+          {C.waiting}
+        </p>
+      )}
       <p className="hint">
         {C.details}: {String(error)}
       </p>

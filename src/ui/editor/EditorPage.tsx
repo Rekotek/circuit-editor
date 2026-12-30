@@ -725,14 +725,6 @@ function Editor({
       </main>
       <PropertiesPanel store={store} theme={theme} />
       {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
-      {conflict && (
-        <ConflictDialog
-          conflict={conflict}
-          mine={() => store.committedDoc}
-          flush={() => sessionRef.current?.flush() ?? Promise.resolve()}
-          onKeep={() => setConflict(undefined)}
-        />
-      )}
       {preview && (
         <PreviewDialog
           doc={st.doc}
@@ -752,6 +744,15 @@ function Editor({
           warnings={pending.warnings}
           onCancel={() => setPending(undefined)}
           onExport={() => void doExport(pending.mode)}
+        />
+      )}
+      {/* The last: over any window that was open when the conflict was found. */}
+      {conflict && (
+        <ConflictDialog
+          conflict={conflict}
+          mine={() => store.committedDoc}
+          flush={() => sessionRef.current?.flush() ?? Promise.resolve()}
+          onKeep={() => setConflict(undefined)}
         />
       )}
     </div>
