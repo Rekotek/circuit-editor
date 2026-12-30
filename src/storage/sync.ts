@@ -243,6 +243,11 @@ export class SyncEngine {
     return results;
   }
 
+  /** Is there a conflict or a refusal nobody has shown yet? */
+  hasUnreported(): boolean {
+    return this.unreported.length > 0;
+  }
+
   /** Conflicts and refusals nobody has shown to the author yet; the list is emptied. */
   takeUnreported(): Reportable[] {
     const list = this.unreported;

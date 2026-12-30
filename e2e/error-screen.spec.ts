@@ -58,6 +58,30 @@ test('a crash after a change: the file and the reopened schematic have the chang
   expect(page.url()).toContain(`/d/${id}`);
 });
 
+test('a conflict found after the crash: the file has the change, the list tells about the copy', async ({
+  page,
+}) => {
+  const id = await openWith(page, stage2Doc());
+  // Another computer saves the same schematic; this tab does not know yet.
+  const res = await page.request.put(`/api/documents/${id}`, {
+    headers: { 'If-Match': '1' },
+    data: { body: { ...stage2Doc(), title: 'С другого компьютера' } },
+  });
+  expect(res.status()).toBe(200);
+  const title = `Моя правка ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(title);
+  // The copy reaches the server: the conflict has been settled behind the screen.
+  const settled = page.waitForResponse((r) => r.request().method() === 'PUT' && r.status() === 201);
+  await page.getByTestId('title-input').press('Enter');
+  await breakEditor(page);
+  await expect(screen(page)).toBeVisible();
+  await settled;
+  expect((await savedFile(page)).document.title).toBe(title);
+
+  await page.getByTestId('crash-reload').click();
+  await expect(page.getByTestId('library-away')).toContainText(title);
+});
+
 test('a crash while opening: the file has the schematic, the list is one click away', async ({
   page,
 }) => {
