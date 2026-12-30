@@ -128,6 +128,43 @@ test('"open again" waits for a conflict that is still being settled', async ({ p
   await expect(page.getByTestId('library-away')).toContainText(title);
 });
 
+test('left and opened again while the copy of a conflict is being sent: the copy keeps the change', async ({
+  page,
+}) => {
+  const id = await openWith(page, stage2Doc());
+  await saveElsewhere(page, id);
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let copyId = '';
+  await page.route('**/api/documents/*', async (route) => {
+    const sentTo = route.request().url().split('/').pop()!;
+    if (route.request().method() === 'PUT' && sentTo !== id && copyId === '') {
+      copyId = sentTo;
+      await held;
+    }
+    await route.continue();
+  });
+  const mine = `Моя правка ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(mine);
+  await page.getByTestId('title-input').press('Enter');
+  await page.getByTestId('to-library').click();
+  await expect.poll(() => copyId).not.toBe('');
+  await page.goBack();
+  await expect(page.getByTestId('doc-title')).toHaveText('С другого компьютера');
+  release();
+  await expect
+    .poll(async () => (await page.request.get(`/api/documents/${copyId}`)).status())
+    .toBe(200);
+  const next = `Поверх чужой ${uniqueId()}`;
+  await page.getByTestId('title-input').fill(next);
+  await page.getByTestId('title-input').press('Enter');
+  await expect.poll(async () => (await serverDoc(page, id)).body.title).toBe(next);
+  await expect(page.getByTestId('conflict-notice')).toHaveCount(0);
+  expect((await serverDoc(page, copyId)).body.title).toContain(mine);
+  await page.getByTestId('to-library').click();
+  await expect(page.getByTestId('library-away')).toContainText(mine);
+});
+
 test('a crash while opening: the file has the schematic, the list is one click away', async ({
   page,
 }) => {

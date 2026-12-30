@@ -32,6 +32,21 @@ describe('SyncEngine (ACCEPTANCE stage 3: «Конфликт», «Нет сет�
     api.calls.length = 0;
   }
 
+  /** The next create waits for `release`; `asked` resolves when it has been sent. */
+  function holdCreate(): { asked: Promise<void>; release: () => void } {
+    const createDocument = api.createDocument.bind(api);
+    let release = (): void => undefined;
+    let ask = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const asked = new Promise<void>((resolve) => (ask = resolve));
+    api.createDocument = async (...args) => {
+      ask();
+      await held;
+      return createDocument(...args);
+    };
+    return { asked, release };
+  }
+
   it('open takes the server copy and caches it', async () => {
     await api.createDocument('d1', titled('Мигалка'), null);
     const opened = await engine.open('d1');
@@ -280,6 +295,63 @@ describe('SyncEngine (ACCEPTANCE stage 3: «Конфликт», «Нет сет�
     ).toEqual(['conflict', 'error']);
     api.createDocument = createDocument;
     expect(await engine.push('new1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+  });
+
+  it('opened again while the copy of a conflict is being sent: the next change leaves the copy alone', async () => {
+    await onServer();
+    api.serverEdit('d1', titled('Чужая правка'));
+    await engine.saveLocal('d1', titled('Моя правка'));
+    const copy = holdCreate();
+    const first = engine.push('d1');
+    await copy.asked;
+    // Not waiting for the send: it may hang for as long as the network does.
+    const opened = await engine.open('d1');
+    expect(opened).toEqual({ doc: titled('Чужая правка'), offline: false, dirty: false });
+    copy.release();
+    expect(await first).toMatchObject({ kind: 'conflict', from: 'd1', id: 'new1' });
+    await engine.saveLocal('d1', titled('Правка поверх чужой'));
+    expect(await engine.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('d1')?.doc.title).toBe('Правка поверх чужой');
+    expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+    expect(cache.entries.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+    // Nobody has shown the conflict: the list still has to.
+    expect(engine.takeUnreported()).toMatchObject([{ kind: 'conflict', id: 'new1' }]);
+  });
+
+  it('a change made in the original while the copy is still being sent stays in the original', async () => {
+    await onServer();
+    api.serverEdit('d1', titled('Чужая правка'));
+    await engine.saveLocal('d1', titled('Моя правка'));
+    const copy = holdCreate();
+    const first = engine.push('d1');
+    await copy.asked;
+    await engine.open('d1');
+    await engine.saveLocal('d1', titled('Правка поверх чужой'));
+    const second = engine.push('d1');
+    copy.release();
+    await first;
+    expect(await second).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('d1')?.doc.title).toBe('Правка поверх чужой');
+    expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
+  });
+
+  it('opened again at the very moment the change moves to a copy', async () => {
+    await onServer();
+    api.serverEdit('d1', titled('Чужая правка'));
+    await engine.saveLocal('d1', titled('Моя правка'));
+    const remove = cache.delete.bind(cache);
+    let opening: ReturnType<typeof engine.open> | undefined;
+    cache.delete = async (id) => {
+      await remove(id);
+      opening ??= engine.open('d1');
+      // Enough turns for a read of the cache to get in between.
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    };
+    await engine.push('d1');
+    expect((await opening)?.doc.title).toBe('Чужая правка');
+    await engine.saveLocal('d1', titled('Правка поверх чужой'));
+    expect(await engine.push('d1')).toEqual({ kind: 'saved', pending: false });
     expect(api.docs.get('new1')?.doc.title).toBe('Моя правка (копия, 2026-11-25)');
   });
 
