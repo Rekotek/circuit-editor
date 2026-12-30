@@ -835,6 +835,8 @@ button.active,
   font-size: 18px;
 }
 .empty-start .btn {
+  justify-content: center;
+  text-align: center;
   min-width: 240px;
   padding: 12px 20px;
   font-size: 16px;
