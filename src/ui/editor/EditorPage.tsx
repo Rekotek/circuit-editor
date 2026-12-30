@@ -447,8 +447,9 @@ function Editor({
       if (conflict) return;
       if (preview || pending) {
         if (action === 'escape') {
-          setPreview(false);
-          setPending(undefined);
+          // The question lies over the preview: Esc closes the upper window only.
+          if (pending) setPending(undefined);
+          else setPreview(false);
         }
         return;
       }
@@ -702,6 +703,9 @@ function Editor({
           onStudent={setStudent}
           cutMark={cutMark}
           onCutMark={setCutMark}
+          onDownload={requestExport}
+          busy={busy}
+          error={pdfError}
           onClose={() => setPreview(false)}
         />
       )}

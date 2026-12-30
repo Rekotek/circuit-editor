@@ -512,3 +512,45 @@ test('a stage 1 draft (schema 1) opens after the update, with its circuit intact
   expect(netsOf(d)).toEqual(netsOf(v2));
   expect(errors).toEqual([]);
 });
+
+test('the preview downloads the sheet it shows; warnings come over it, Esc goes back to it', async ({
+  page,
+  browserName,
+}) => {
+  const errors = watchErrors(page);
+  await openWith(page, stage2Doc());
+  await page.getByTestId('preview').click();
+  const button = page.getByTestId('preview-download');
+  await page.screenshot({ path: `${OUT}/preview-download-${browserName}.png` });
+  const size = async () => {
+    const [sheet] = await inspectPdf(await exportBytes(page, 'preview-download'));
+    return [Math.round(sheet!.widthMm), Math.round(sheet!.heightMm)];
+  };
+  expect(await size()).toEqual([210, 148]);
+  await page.getByTestId('preview-student').check();
+  const [pupil] = await inspectPdf(await exportBytes(page, 'preview-download'));
+  expect(pupil!.texts.map((t) => t.str)).not.toContain('220 Ω');
+  await page.getByTestId('preview-two-up').check();
+  expect(await size()).toEqual([210, 297]);
+  await page.getByTestId('preview-control').check();
+  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  expect(file.suggestedFilename().normalize('NFC')).toBe(`${ui.editor.controlSheet}.pdf`);
+  // The window stays for the next download.
+  await expect(page.getByTestId('preview-svg')).toBeVisible();
+  await page.getByTestId('preview-close').click();
+
+  // A part over the margin: the same question as from the menu.
+  await place(page, 'lamp', { x: 500, y: 13500 });
+  await page.getByTestId('preview').click();
+  await button.click();
+  const warnings = page.getByTestId('export-warnings');
+  await expect(warnings).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(warnings).toHaveCount(0);
+  await expect(page.getByTestId('preview-svg')).toBeVisible();
+  await button.click();
+  await Promise.all([page.waitForEvent('download'), warnings.getByTestId('export-anyway').click()]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('preview-svg')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

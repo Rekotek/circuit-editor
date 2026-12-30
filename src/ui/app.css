@@ -573,6 +573,7 @@ button.active,
 }
 .dialog header {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   align-items: center;
   margin-bottom: 8px;
