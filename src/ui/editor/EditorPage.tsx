@@ -41,6 +41,7 @@ import { loadCutMark, saveCutMark } from './cut-mark.ts';
 import { download, exportPdf, pdfFileName, type ExportMode } from './export.ts';
 import { PreviewDialog } from './PreviewDialog.tsx';
 import { PropertiesPanel } from './PropertiesPanel.tsx';
+import { ShortcutsDialog } from './ShortcutsDialog.tsx';
 import { useDocTheme } from './use-doc-theme.ts';
 import { useEditor } from './use-editor.ts';
 import './debug-hook.ts';
@@ -358,6 +359,7 @@ function Editor({
   /** The conflict the author has to decide about (ADR-015); the local version is already a copy. */
   const [conflict, setConflict] = useState<Conflict>();
   const [preview, setPreview] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pdfError, setPdfError] = useState<string>();
   const [student, setStudent] = useState(false);
@@ -465,6 +467,10 @@ function Editor({
       // The preview dialog is modal: the editor behind it does not react; Esc closes it.
       // The conflict dialog waits for a decision: no editing behind it, and Esc does not decide.
       if (conflict) return;
+      if (shortcuts) {
+        if (action === 'escape') setShortcuts(false);
+        return;
+      }
       if (preview || pending) {
         if (action === 'escape') {
           // The question lies over the preview: Esc closes the upper window only.
@@ -478,7 +484,7 @@ function Editor({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [store, fit, preview, pending, conflict]);
+  }, [store, fit, preview, pending, conflict, shortcuts]);
 
   // Dev hook for e2e.
   useEffect(() => {
@@ -694,7 +700,12 @@ function Editor({
           </label>
         </Menu>
       </header>
-      <CatalogPanel store={store} fonts={fonts} onChoose={closeDrawer} />
+      <CatalogPanel
+        store={store}
+        fonts={fonts}
+        onChoose={closeDrawer}
+        onShortcuts={() => setShortcuts(true)}
+      />
       {drawer && (
         <div
           className="drawer-backdrop"
@@ -709,10 +720,11 @@ function Editor({
           viewport={viewport}
           onViewport={setViewport}
           onSize={onSize}
-          keysOff={preview || pending !== undefined || conflict !== undefined}
+          keysOff={preview || shortcuts || pending !== undefined || conflict !== undefined}
         />
       </main>
       <PropertiesPanel store={store} theme={theme} />
+      {shortcuts && <ShortcutsDialog onClose={() => setShortcuts(false)} />}
       {conflict && (
         <ConflictDialog
           conflict={conflict}
