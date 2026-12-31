@@ -45,7 +45,7 @@ import { ShortcutsDialog } from './ShortcutsDialog.tsx';
 import { useDocTheme } from './use-doc-theme.ts';
 import { useEditor } from './use-editor.ts';
 import './debug-hook.ts';
-import { useFocusReturn } from '../focus.ts';
+import { useModal } from '../focus.ts';
 import { Menu, MenuItem, MenuSeparator } from '../Menu.tsx';
 
 /** One step of the zoom buttons. */
@@ -180,9 +180,9 @@ function ExportWarningsDialog({
   onCancel: () => void;
   onExport: () => void;
 }): ReactElement {
-  useFocusReturn();
+  const backdrop = useModal();
   return (
-    <div className="dialog-backdrop" onClick={onCancel}>
+    <div ref={backdrop} className="dialog-backdrop" onClick={onCancel}>
       <div
         className="dialog"
         role="alertdialog"
@@ -230,6 +230,7 @@ function ConflictDialog({
   onKeep: () => void;
 }): ReactElement {
   const [busy, setBusy] = useState(false);
+  const backdrop = useModal();
   const [error, setError] = useState<string>();
   const c = ui.editor;
 
@@ -269,7 +270,7 @@ function ConflictDialog({
   const takeTheirs = run(backToOriginal);
 
   return (
-    <div className="dialog-backdrop">
+    <div ref={backdrop} className="dialog-backdrop">
       <div
         className="dialog conflict-dialog"
         role="alertdialog"

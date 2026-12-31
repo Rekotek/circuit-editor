@@ -7,7 +7,7 @@ import {
   twoUpPreviewScene,
   type FontSet,
 } from '../../scene/index.ts';
-import { useFocusReturn } from '../focus.ts';
+import { useModal } from '../focus.ts';
 import { ui } from '../strings.ts';
 import type { ExportMode } from './export.ts';
 
@@ -36,7 +36,7 @@ export function PreviewDialog({
   error: string | undefined;
   onClose: () => void;
 }): ReactElement {
-  useFocusReturn();
+  const backdrop = useModal();
   const twoUpAllowed = doc.page.format === 'A5';
   const [mode, setMode] = useState<ExportMode>('single');
   const scene = useMemo(() => {
@@ -49,7 +49,7 @@ export function PreviewDialog({
     (window.innerHeight * 0.75) / (scene.height / 100),
   );
   return (
-    <div className="dialog-backdrop" onClick={onClose}>
+    <div ref={backdrop} className="dialog-backdrop" onClick={onClose}>
       <div
         className="dialog"
         role="dialog"
@@ -109,7 +109,7 @@ export function PreviewDialog({
           >
             {busy ? ui.editor.pdfBusy : ui.editor.download}
           </button>
-          <button onClick={onClose} data-testid="preview-close">
+          <button onClick={onClose} autoFocus data-testid="preview-close">
             {ui.editor.close}
           </button>
         </header>

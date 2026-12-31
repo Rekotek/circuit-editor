@@ -1,16 +1,16 @@
 import type { ReactElement } from 'react';
 import { isMacPlatform } from '../../editor/keys.ts';
-import { useFocusReturn } from '../focus.ts';
+import { useModal } from '../focus.ts';
 import { ui } from '../strings.ts';
 import { pressLabel, shortcutGroups } from './shortcuts.ts';
 
 /** Every key of the editor (SPEC §2.6), with the names of this computer's system. */
 export function ShortcutsDialog({ onClose }: { onClose: () => void }): ReactElement {
-  useFocusReturn();
+  const backdrop = useModal();
   const isMac = isMacPlatform(navigator.platform);
   const S = ui.editor.shortcuts;
   return (
-    <div className="dialog-backdrop" onClick={onClose}>
+    <div ref={backdrop} className="dialog-backdrop" onClick={onClose}>
       <div
         className="dialog shortcuts-dialog"
         role="dialog"

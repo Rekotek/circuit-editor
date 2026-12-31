@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { isEnter } from '../../editor/keys.ts';
-import { useFocusReturn } from '../focus.ts';
+import { useModal } from '../focus.ts';
 import { ui } from '../strings.ts';
 
 /** A modal box: a click outside or Esc closes it. */
@@ -15,7 +15,7 @@ export function Dialog({
   testId: string;
   children: ReactNode;
 }): ReactElement {
-  useFocusReturn();
+  const backdrop = useModal();
   // Esc closes the dialog wherever the focus is: a button that has just been disabled drops it
   // to the page, outside the dialog.
   useEffect(() => {
@@ -28,7 +28,7 @@ export function Dialog({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
   return (
-    <div className="dialog-backdrop" onClick={onClose}>
+    <div ref={backdrop} className="dialog-backdrop" onClick={onClose}>
       <div
         className="dialog library-dialog"
         role="dialog"
