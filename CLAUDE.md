@@ -88,7 +88,7 @@ npm run examples     # пишет examples/*.json и migrations/0002_examples.sq
 npm run pdf-png -- <каталог> <файлы.pdf>  # PNG из PDF на белом фоне для проверки глазами (macOS: sips)
 node scripts/set-password.ts <id> [--login <логин>] [--local]  # пароль учётки (автор — id `author`); без --local печатает команду для базы сайта
 ```
-«Мои схемы»: `/`. Редактор: `/d/<id>`. Чужая схема (чтение): `/v/<id>`. «Схемы других»: `/shared`. «Ученики»: `/users`. Тестовая страница: `/lab`. Локальный вход: `author` / `ecde-local` (пишет `scripts/local-setup.ts`; e2e входят так же через `e2e/auth.setup.ts`). Локальная база — `.wrangler/state`; wrangler в разработке — только с `--local`. Удалённая база и публикация — только по прямому поручению автора (правило 3), по `docs/DEPLOY.md`. Браузеры Playwright: `npx playwright install chromium webkit`.
+«Мои схемы»: `/`. Редактор: `/d/<id>`. Чужая схема (чтение): `/v/<id>`. «Схемы других»: `/shared`. «Ученики»: `/users`. Тестовая страница: `/lab`. Локальный вход: `author` / `ecde-local` (пишет `scripts/local-setup.ts`; e2e входят так же через `e2e/auth.setup.ts`). Локальная база — `.wrangler/state`; wrangler в разработке — только с `--local`. Каждый push в любую ветку прогоняет те же проверки на GitHub (`.github/workflows/ci.yml`): e2e — на macOS, остальное — на Linux; сайт он не публикует. Удалённая база и публикация — только по прямому поручению автора (правило 3), по `docs/DEPLOY.md`. Браузеры Playwright: `npx playwright install chromium webkit`.
 
 ## Стиль
 
