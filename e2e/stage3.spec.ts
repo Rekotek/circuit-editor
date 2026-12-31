@@ -668,6 +668,42 @@ test("one schematic in two tabs: the tab with the stale copy gets a conflict, th
   expect(copy.body.parts.map((p) => p.symbol)).toEqual(['resistor']);
 });
 
+test('one schematic changed in two tabs before anything is sent: both changes are kept', async ({
+  page,
+  context,
+}) => {
+  const m = mark();
+  await open(page);
+  await setTitle(page, `Обе правки ${m}`);
+  const id = await docId(page);
+  await titleSaved(page, id, `Обе правки ${m}`);
+  const second = await context.newPage();
+  await openDoc(second, id);
+
+  // Nothing reaches the server: both changes meet in IndexedDB.
+  await context.route('**/api/**', (r) => r.abort('internetdisconnected'));
+  await place(second, 'lamp', { x: 10000, y: 7500 });
+  await expect(status(second)).toHaveText(save.offline, { timeout: 5000 });
+  await page.bringToFront();
+  await place(page, 'resistor', { x: 5000, y: 5000 });
+  await expect(page.getByTestId('conflict-notice')).toBeVisible({ timeout: 5000 });
+  const copyId = await docId(page);
+  expect(copyId).not.toBe(id);
+  await page.getByTestId('conflict-dismiss').click();
+
+  await context.unroute('**/api/**');
+  const symbols = async (doc: string) => {
+    const r = await page.request.get(`/api/documents/${doc}`);
+    if (!r.ok()) return null;
+    const { body } = (await r.json()) as { body: { parts: { symbol: string }[] } };
+    return body.parts.map((p) => p.symbol);
+  };
+  await expect.poll(() => symbols(id), { timeout: 15000 }).toEqual(['lamp']);
+  await expect.poll(() => symbols(copyId), { timeout: 15000 }).toEqual(['resistor']);
+  await expect(second.getByTestId('conflict-notice')).toHaveCount(0);
+  expect((await listOnServer(page)).filter((d) => d.title.includes(m))).toHaveLength(2);
+});
+
 test('a conflict found after the editor was left is reported on the list page', async ({
   page,
 }) => {

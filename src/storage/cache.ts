@@ -26,6 +26,17 @@ export interface CacheEntry {
   readonly themeId: string | null;
   /** `doc` has changes the server has not confirmed. */
   readonly dirty: boolean;
+  /**
+   * A new one with every change of `doc`: a tab tells by it whether the entry still is what
+   * its editor shows, or another tab has written since. (Contents are not compared: a document
+   * read back may have its keys in another order.)
+   */
+  readonly version?: string;
+  /**
+   * The same for all changes made one on top of another since the entry was last confirmed;
+   * none while it is clean. A late answer of the server is about its own chain only.
+   */
+  readonly chain?: string;
 }
 
 export interface DocCache {
@@ -122,6 +133,8 @@ export function entryFrom(raw: unknown): CacheEntry | null {
       ...(Array.isArray(r.sent) ? { sent: r.sent.map((d) => validDocument(d)) } : {}),
       themeId: typeof r.themeId === 'string' ? r.themeId : null,
       dirty: r.dirty === true,
+      ...(typeof r.version === 'string' ? { version: r.version } : {}),
+      ...(typeof r.chain === 'string' ? { chain: r.chain } : {}),
     };
   } catch (e) {
     console.warn('Cached document is not valid, ignored', e);

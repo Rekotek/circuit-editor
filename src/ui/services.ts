@@ -2,6 +2,7 @@ import { nanoid } from 'nanoid';
 import { HttpApi } from '../storage/api.ts';
 import { FallbackCache, IdbCache, MemoryCache, userDbName } from '../storage/cache.ts';
 import { userSchema, type User } from '../storage/contract.ts';
+import { tabsLock } from '../storage/locks.ts';
 import { SyncEngine } from '../storage/sync.ts';
 import { ui } from './strings.ts';
 
@@ -25,6 +26,8 @@ function makeEngine(): SyncEngine {
   return new SyncEngine(api, cache, {
     newId,
     copyTitle: (title, at) => ui.library.conflictCopy(title, formatDate(at)),
+    // The tabs of one user share the database, and so the lock.
+    lock: tabsLock(idb.name),
   });
 }
 
