@@ -474,23 +474,62 @@ describe('session: the cache cannot be written', () => {
     warn.mockRestore();
   });
 
-  it('refuses to write (a full disk): a change of an earlier visit still counts as unsent', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const { idb, engine } = await withFallback();
-    const before = engine();
-    await before.open('d1');
-    await before.saveLocal('d1', titled('Вчерашняя'));
-    idb.put = () => Promise.reject(new Error('QuotaExceededError'));
-    const cache = new FallbackCache(idb, new MemoryCache());
-    const clean = { doc: titled('x'), meta: null, base: 1, themeId: null, dirty: false };
-    await cache.put({ ...clean, id: 'other' });
-    expect(await cache.unsent()).toBe(1);
-    // What this page has sent since is no longer unsent, whatever the disk still has.
-    await cache.put({ ...clean, id: 'd1' });
-    expect(await cache.unsent()).toBe(0);
-    idb.broken = true;
-    expect(await cache.unsent()).toBe(0);
-    warn.mockRestore();
+  describe('refuses to write but can be read (a full disk)', () => {
+    const fullDisk = async () => {
+      const { api, idb, engine } = await withFallback();
+      await api.createDocument('d2', titled('Вторая схема'), null);
+      const before = engine();
+      for (const id of ['d1', 'd2']) {
+        await before.open(id);
+        await before.saveLocal(id, titled(`Вчерашняя ${id}`));
+      }
+      const put = idb.put.bind(idb);
+      idb.put = () => Promise.reject(new Error('QuotaExceededError'));
+      const cache = new FallbackCache(idb, new MemoryCache());
+      const tab = new SyncEngine(api, cache, { newId: () => 'copy', copyTitle: (t) => t });
+      const unsent = async () => (await cache.all()).filter((e) => e.dirty).map((e) => e.id);
+      await tab.createLocal(titled('Новая'), null, 'new');
+      return { api, tab, unsent, put };
+    };
+    let warn: { mockRestore: () => void };
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+    afterEach(() => warn.mockRestore());
+
+    it('changes of an earlier visit still count as unsent, also after one is opened', async () => {
+      const { tab, unsent } = await fullDisk();
+      expect((await unsent()).sort()).toEqual(['d1', 'd2', 'new']);
+      expect(await tab.open('d1')).toMatchObject({ doc: { title: 'Вчерашняя d1' }, dirty: true });
+      expect((await unsent()).sort()).toEqual(['d1', 'd2', 'new']);
+    });
+
+    it('all of them are sent, once', async () => {
+      const { api, tab, unsent } = await fullDisk();
+      const results = await tab.pushAll();
+      expect(results.map((r) => r.kind)).toEqual(['saved', 'saved', 'saved']);
+      expect([...api.docs.values()].map((d) => d.doc.title).sort()).toEqual([
+        'Вчерашняя d1',
+        'Вчерашняя d2',
+        'Новая',
+      ]);
+      expect(await unsent()).toEqual([]);
+    });
+
+    it('a change another tab has written since counts', async () => {
+      const { api, tab, unsent, put } = await fullDisk();
+      await api.createDocument('d3', titled('Третья'), null);
+      await tab.themeOf('d3');
+      await put({
+        id: 'd3',
+        doc: titled('Правка другой вкладки'),
+        meta: null,
+        base: 1,
+        themeId: null,
+        dirty: true,
+      });
+      expect(await unsent()).toContain('d3');
+    });
   });
 
   it('breaks for another call while the change is being written: the change is not lost', async () => {

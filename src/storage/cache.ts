@@ -68,16 +68,17 @@ export class MemoryCache implements DocCache {
 
 /**
  * The first cache while it works; after its first failure (IndexedDB closed to the page, as in
- * some private windows, or a full disk) the second one, for the rest of the page's life.
- * Saving to the server must go on even when nothing can be kept on this computer.
+ * some private windows, or a full disk) changes are kept in the second one, for the rest of the
+ * page's life. Saving to the server must go on even when nothing can be kept on this computer.
  *
- * The second one is kept up to date with the documents this page has opened or written: a change
- * that waits when the first one fails must still be sent, not taken for sent because it is not
- * found. Documents only seen in the list are left out: another tab may have sent them since.
+ * What has not been changed here since the failure is still read from the first cache if it
+ * answers: a full disk refuses only writing, and other tabs go on. If it does not, the second one
+ * has what this page has opened or written: a change that waits must still be sent, not taken for
+ * sent because it is not found.
  */
 export class FallbackCache implements DocCache {
   private failed = false;
-  /** Written or deleted here after the failure: the first cache has something older. */
+  /** Written or deleted here since the failure: the first cache has something older. */
   private readonly newer = new Set<string>();
 
   constructor(
@@ -85,86 +86,73 @@ export class FallbackCache implements DocCache {
     private readonly fallback: DocCache,
   ) {}
 
-  /**
-   * `mirror` repeats in the second cache what the first one has just done or answered;
-   * `writes`: the document this call changes.
-   */
-  private async run<T>(
-    op: (cache: DocCache) => Promise<T>,
-    mirror: (result: T) => Promise<unknown>,
-    writes?: string,
-  ): Promise<T> {
-    if (this.failed) {
-      if (writes !== undefined) this.newer.add(writes);
-      return op(this.fallback);
-    }
-    let result: T;
-    try {
-      result = await op(this.primary);
-    } catch (e) {
-      if (!this.failed)
-        console.warn(
-          'The local cache failed; changes are kept in memory until the page is closed',
-          e,
-        );
-      this.failed = true;
-      if (writes !== undefined) this.newer.add(writes);
-      return op(this.fallback);
-    }
-    await mirror(result);
-    return result;
+  private fail(e: unknown): void {
+    if (!this.failed)
+      console.warn(
+        'The local cache failed; changes are kept in memory until the page is closed',
+        e,
+      );
+    this.failed = true;
   }
 
-  /** Unless another call has failed meanwhile and the document been written since. */
-  private async keep(id: string, entry: CacheEntry | null): Promise<void> {
+  /** The second cache repeats the first, unless it has something newer. */
+  private async mirror(id: string, entry: CacheEntry | null): Promise<void> {
     if (this.newer.has(id)) return;
     await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
   }
 
-  get(id: string): Promise<CacheEntry | null> {
-    return this.run(
-      (c) => c.get(id),
-      (entry) => this.keep(id, entry),
-    );
-  }
-  put(entry: CacheEntry): Promise<void> {
-    // Also when another call has failed meanwhile: the first cache will not be asked again.
-    return this.run(
-      (c) => c.put(entry),
-      () => this.keep(entry.id, entry),
-      entry.id,
-    );
-  }
-  delete(id: string): Promise<void> {
-    return this.run(
-      (c) => c.delete(id),
-      () => this.keep(id, null),
-      id,
-    );
-  }
-  all(): Promise<CacheEntry[]> {
-    return this.run(
-      (c) => c.all(),
-      async (entries) => {
-        if (this.failed) return;
-        const read = new Map(entries.map((e) => [e.id, e]));
-        for (const { id } of await this.fallback.all()) {
-          const entry = read.get(id);
-          await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
-        }
-      },
-    );
+  async get(id: string): Promise<CacheEntry | null> {
+    if (!this.newer.has(id)) {
+      try {
+        const entry = await this.primary.get(id);
+        await this.mirror(id, entry);
+        // Written here while the first cache was asked: the answer is out of date.
+        if (!this.newer.has(id)) return entry;
+      } catch (e) {
+        this.fail(e);
+      }
+    }
+    return this.fallback.get(id);
   }
 
-  /**
-   * How many documents have changes the server has not confirmed. After a failure also those the
-   * first cache still lets read (a full disk refuses only writing): signing out deletes it.
-   */
-  async unsent(): Promise<number> {
-    const entries = await this.all();
-    const known = new Set([...entries.map((e) => e.id), ...this.newer]);
-    const left = this.failed ? await this.primary.all().catch(() => []) : [];
-    return [...entries, ...left.filter((e) => !known.has(e.id))].filter((e) => e.dirty).length;
+  async all(): Promise<CacheEntry[]> {
+    let read: CacheEntry[];
+    try {
+      read = await this.primary.all();
+    } catch (e) {
+      this.fail(e);
+      return this.fallback.all();
+    }
+    const byId = new Map(read.map((e) => [e.id, e]));
+    // Documents only seen here are not kept: another tab may send them before a failure.
+    for (const { id } of await this.fallback.all()) await this.mirror(id, byId.get(id) ?? null);
+    const changed = (await this.fallback.all()).filter((e) => this.newer.has(e.id));
+    return [...read.filter((e) => !this.newer.has(e.id)), ...changed];
+  }
+
+  put(entry: CacheEntry): Promise<void> {
+    return this.write(entry.id, entry, () => this.primary.put(entry));
+  }
+
+  delete(id: string): Promise<void> {
+    return this.write(id, null, () => this.primary.delete(id));
+  }
+
+  private async write(
+    id: string,
+    entry: CacheEntry | null,
+    op: () => Promise<void>,
+  ): Promise<void> {
+    if (!this.failed) {
+      try {
+        await op();
+        return await this.mirror(id, entry);
+      } catch (e) {
+        this.fail(e);
+      }
+    }
+    this.newer.add(id);
+    await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
   }
 }
 
