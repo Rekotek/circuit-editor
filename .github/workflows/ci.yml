@@ -30,8 +30,15 @@ jobs:
       - run: npm run build
 
   e2e:
-    runs-on: ubuntu-24.04
+    # The author works on a Mac. WebKit for Linux also renames downloads ("a b.pdf" → "a_b.pdf"),
+    # and the Mac rules of the wheel (e2e/wheel.spec.ts) are skipped there.
+    runs-on: macos-26
     timeout-minutes: 45
+    # Each browser on its own runner, at the same time; one failing does not stop the other.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,13 +49,13 @@ jobs:
           cache: npm
       - run: npm ci
       # The browser versions follow @playwright/test in package-lock.json.
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install ${{ matrix.browser }}
       # No retries: they would hide the flaky test listed in docs/PROGRESS.md.
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.browser }}
           path: test-results/e2e
           retention-days: 7
           if-no-files-found: ignore
