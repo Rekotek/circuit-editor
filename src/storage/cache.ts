@@ -70,42 +70,69 @@ export class MemoryCache implements DocCache {
  * The first cache while it works; after its first failure (IndexedDB closed to the page, as in
  * some private windows, or a full disk) the second one, for the rest of the page's life.
  * Saving to the server must go on even when nothing can be kept on this computer.
+ *
+ * The second one is kept up to date with all that this page has read and written: a change that
+ * waits when the first one fails must still be sent, not taken for sent because it is not found.
  */
 export class FallbackCache implements DocCache {
-  private current: DocCache;
+  private failed = false;
 
   constructor(
-    primary: DocCache,
+    private readonly primary: DocCache,
     private readonly fallback: DocCache,
-  ) {
-    this.current = primary;
-  }
+  ) {}
 
-  private async run<T>(op: (cache: DocCache) => Promise<T>): Promise<T> {
-    if (this.current === this.fallback) return op(this.fallback);
+  /** `mirror` repeats in the second cache what the first one has just done or answered. */
+  private async run<T>(
+    op: (cache: DocCache) => Promise<T>,
+    mirror: (result: T) => Promise<unknown>,
+  ): Promise<T> {
+    if (this.failed) return op(this.fallback);
+    let result: T;
     try {
-      return await op(this.current);
+      result = await op(this.primary);
     } catch (e) {
-      console.warn(
-        'The local cache failed; changes are kept in memory until the page is closed',
-        e,
-      );
-      this.current = this.fallback;
+      if (!this.failed)
+        console.warn(
+          'The local cache failed; changes are kept in memory until the page is closed',
+          e,
+        );
+      this.failed = true;
       return op(this.fallback);
     }
+    await mirror(result);
+    return result;
+  }
+
+  /** What was read before another call failed must not undo what was written since. */
+  private async read(mirror: () => Promise<unknown>): Promise<void> {
+    if (!this.failed) await mirror();
   }
 
   get(id: string): Promise<CacheEntry | null> {
-    return this.run((c) => c.get(id));
+    return this.run(
+      (c) => c.get(id),
+      (entry) => this.read(() => (entry ? this.fallback.put(entry) : this.fallback.delete(id))),
+    );
   }
   put(entry: CacheEntry): Promise<void> {
-    return this.run((c) => c.put(entry));
+    // Also when another call has failed meanwhile: the first cache will not be asked again.
+    return this.run(
+      (c) => c.put(entry),
+      () => this.fallback.put(entry),
+    );
   }
   delete(id: string): Promise<void> {
-    return this.run((c) => c.delete(id));
+    return this.run(
+      (c) => c.delete(id),
+      () => this.fallback.delete(id),
+    );
   }
   all(): Promise<CacheEntry[]> {
-    return this.run((c) => c.all());
+    return this.run(
+      (c) => c.all(),
+      (entries) => this.read(() => Promise.all(entries.map((e) => this.fallback.put(e)))),
+    );
   }
 }
 
