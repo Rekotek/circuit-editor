@@ -453,7 +453,7 @@ describe('session: the cache cannot be written', () => {
     const { idb } = await withFallback();
     const cache = new FallbackCache(idb, new MemoryCache());
     const put = idb.put.bind(idb);
-    let written = () => undefined as void;
+    let written: () => void = () => undefined;
     idb.put = async (entry) => {
       await put(entry);
       await new Promise<void>((resolve) => (written = resolve));
