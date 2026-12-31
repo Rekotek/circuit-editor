@@ -196,6 +196,78 @@ describe('one schematic in several tabs of one browser', () => {
     expect(await a.open('d1')).toMatchObject({ doc: { title: 'Из копии' }, dirty: false });
   });
 
+  it("moved to a copy while its send of the other tab's change is on the way: that one is not touched", async () => {
+    const a = tab();
+    const b = tab();
+    await a.open('d1');
+    await a.saveLocal('d1', titled('A1'));
+    await b.open('d1');
+    const saveDocument = api.saveDocument.bind(api);
+    let release = (): void => undefined;
+    let ask = (): void => undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const asked = new Promise<void>((resolve) => (ask = resolve));
+    api.saveDocument = async (...args) => {
+      api.saveDocument = saveDocument;
+      ask();
+      await held;
+      return saveDocument(...args);
+    };
+    const sending = b.push('d1');
+    await asked;
+    api.serverEdit('d1', titled('Чужая'));
+    await a.saveLocal('d1', titled('A2'));
+    await b.saveLocal('d1', titled('B'));
+    release();
+    // The editor of B goes on in the copy of its own change, not in that of A's.
+    const told = await sending;
+    expect(told).toMatchObject({ kind: 'conflict', title: 'B (копия)' });
+    b.acknowledge(told);
+    expect(b.takeUnreported()).toMatchObject([{ kind: 'conflict', title: 'A2 (копия)' }]);
+    await b.saveLocal((told as { id: string }).id, titled('B2'));
+    await b.pushAll();
+    expect(titles()).toEqual(['A2 (копия)', 'B2', 'Чужая']);
+  });
+
+  it.each([
+    ['the change that waits', ['A']],
+    ['a change sent before it', ['A', 'A2']],
+  ])('a server restored to an earlier revision has %s: settled at once', async (_, changes) => {
+    const a = tab();
+    await a.open('d1');
+    for (const t of ['x', 'y', 'z']) {
+      await a.saveLocal('d1', titled(t));
+      await a.push('d1');
+    }
+    const [first, second] = changes;
+    await a.saveLocal('d1', titled(first!));
+    api.offline = true;
+    await a.push('d1');
+    if (second) await a.saveLocal('d1', titled(second));
+    api.offline = false;
+    const now = api.docs.get('d1')!;
+    api.docs.set('d1', { doc: titled(first!), meta: { ...now.meta, revision: 2 } });
+    api.calls.length = 0;
+    expect(await a.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.calls.length).toBeLessThanOrEqual(2);
+    expect(titles()).toEqual([second ?? first]);
+  });
+
+  it('the copy keeps its title when the editor changes it before it has heard of the conflict', async () => {
+    const a = tab();
+    const b = tab();
+    await a.open('d1');
+    await b.open('d1');
+    await a.saveLocal('d1', titled('A'));
+    await b.saveLocal('d1', { ...titled('Исходная'), subtitle: '1' });
+    await b.saveLocal('d1', { ...titled('Исходная'), subtitle: '2' });
+    await b.push('d1');
+    expect(api.docs.get('copy1')?.doc).toMatchObject({
+      title: 'Исходная (копия)',
+      subtitle: '2',
+    });
+  });
+
   /**
    * Any order of events in three tabs. A change adds a mark to what the tab shows, so a mark is
    * lost exactly when no document has it any more.
@@ -220,79 +292,100 @@ describe('one schematic in several tabs of one browser', () => {
       wait: fc.boolean(),
     });
     await fc.assert(
-      fc.asyncProperty(fc.array(action, { minLength: 4, maxLength: 25 }), async (actions) => {
-        api = new FakeApi();
-        cache = new SharedCache();
-        lock = queueLock();
-        ids = 0;
-        await api.createDocument('d1', { ...circuitDoc(), title: 't', subtitle: '' }, null);
-        interface Tab {
-          engine: SyncEngine;
-          id: string;
-          shown: Doc | null;
-          chain: Promise<unknown>;
-        }
-        const fresh = (): Tab => ({
-          engine: tab(),
-          id: 'd1',
-          shown: null,
-          chain: Promise.resolve(),
-        });
-        const tabs = [fresh(), fresh(), fresh()];
-        const marks: string[] = [];
-        const mark = (doc: Doc): Doc => {
-          const m = `<${marks.length}>`;
-          marks.push(m);
-          return { ...doc, subtitle: doc.subtitle + m };
-        };
-        const running: Promise<unknown>[] = [];
-        for (const { tab: n, kind, wait } of actions) {
-          const t = tabs[n]!;
-          const run = async (): Promise<void> => {
-            if (kind === 'open') {
-              // The way of the editor: it opens the document of its address once more.
-              const opened = await t.engine.open(t.id).catch(() => null);
-              t.shown = opened?.doc ?? null;
-            } else if (kind === 'edit') {
-              if (!t.shown) return;
-              t.shown = mark(t.shown);
-              await t.engine.saveLocal(t.id, t.shown);
-            } else if (kind === 'push') {
-              const r = await t.engine.push(t.id);
-              if (r.kind === 'conflict') t.id = r.id;
-            } else if (kind === 'pushAll') {
-              await t.engine.pushAll();
-            }
-          };
-          if (kind === 'server') {
-            const cur = api.docs.get('d1')!;
-            api.serverEdit('d1', mark(cur.doc));
-          } else if (kind === 'lose') api.loseNextAnswer = true;
-          else if (kind === 'offline') api.offline = !api.offline;
-          else if (kind === 'reload') {
-            await t.chain;
-            tabs[n] = fresh();
-          } else {
-            // An editor does one thing after another; a send of it runs beside its changes.
-            const beside = kind === 'push' || kind === 'pushAll';
-            const p = t.chain.then(() => {
-              const done = run();
-              running.push(done);
-              return beside ? undefined : done;
-            });
-            t.chain = p;
-            if (wait) await p;
+      fc.asyncProperty(
+        fc.array(action, { minLength: 4, maxLength: 25 }),
+        fc.array(fc.nat(8), { minLength: 1, maxLength: 12 }),
+        async (actions, delays) => {
+          api = new FakeApi();
+          cache = new SharedCache();
+          lock = queueLock();
+          ids = 0;
+          await api.createDocument('d1', { ...circuitDoc(), title: 't', subtitle: '' }, null);
+          // The network takes its time on the way there and on the way back.
+          let request = 0;
+          const travel = () =>
+            new Promise<void>((resolve) => setTimeout(resolve, delays[request++ % delays.length]));
+          const slow =
+            <A extends unknown[], R>(call: (...args: A) => Promise<R>) =>
+            async (...args: A): Promise<R> => {
+              await travel();
+              try {
+                return await call(...args);
+              } finally {
+                await travel();
+              }
+            };
+          api.getDocument = slow(api.getDocument.bind(api));
+          api.createDocument = slow(api.createDocument.bind(api));
+          api.saveDocument = slow(api.saveDocument.bind(api));
+          interface Tab {
+            engine: SyncEngine;
+            id: string;
+            shown: Doc | null;
+            chain: Promise<unknown>;
           }
-        }
-        await Promise.all(tabs.map((t) => t.chain));
-        await Promise.all(running);
-        api.offline = false;
-        api.loseNextAnswer = false;
-        for (let i = 0; i < 3; i++) await tab().pushAll();
-        const kept = [...api.docs.values()].map((d) => d.doc.subtitle).join('|');
-        expect(marks.filter((m) => !kept.includes(m))).toEqual([]);
-        expect([...cache.entries.values()].filter((e) => e.dirty)).toEqual([]);
-      }),
+          const fresh = (): Tab => ({
+            engine: tab(),
+            id: 'd1',
+            shown: null,
+            chain: Promise.resolve(),
+          });
+          const tabs = [fresh(), fresh(), fresh()];
+          const marks: string[] = [];
+          const mark = (doc: Doc): Doc => {
+            const m = `<${marks.length}>`;
+            marks.push(m);
+            return { ...doc, subtitle: doc.subtitle + m };
+          };
+          const running: Promise<unknown>[] = [];
+          for (const { tab: n, kind, wait } of actions) {
+            const t = tabs[n]!;
+            const run = async (): Promise<void> => {
+              if (kind === 'open') {
+                // The way of the editor: it opens the document of its address once more.
+                const opened = await t.engine.open(t.id).catch(() => null);
+                t.shown = opened?.doc ?? null;
+              } else if (kind === 'edit') {
+                if (!t.shown) return;
+                t.shown = mark(t.shown);
+                await t.engine.saveLocal(t.id, t.shown);
+              } else if (kind === 'push') {
+                const r = await t.engine.push(t.id);
+                if (r.kind === 'conflict') t.id = r.id;
+              } else if (kind === 'pushAll') {
+                await t.engine.pushAll();
+              }
+            };
+            if (kind === 'server') {
+              const cur = api.docs.get('d1')!;
+              api.serverEdit('d1', mark(cur.doc));
+            } else if (kind === 'lose') api.loseNextAnswer = true;
+            else if (kind === 'offline') api.offline = !api.offline;
+            else if (kind === 'reload') {
+              await t.chain;
+              tabs[n] = fresh();
+            } else {
+              // An editor does one thing after another; a send of it runs beside its changes.
+              const beside = kind === 'push' || kind === 'pushAll';
+              const p = t.chain.then(() => {
+                const done = run();
+                running.push(done);
+                return beside ? undefined : done;
+              });
+              t.chain = p;
+              if (wait) await p;
+            }
+          }
+          await Promise.all(tabs.map((t) => t.chain));
+          await Promise.all(running);
+          api.offline = false;
+          api.loseNextAnswer = false;
+          for (let i = 0; i < 3; i++) await tab().pushAll();
+          const kept = [...api.docs.values()].map((d) => d.doc.subtitle).join('|');
+          expect(marks.filter((m) => !kept.includes(m))).toEqual([]);
+          expect([...cache.entries.values()].filter((e) => e.dirty)).toEqual([]);
+        },
+      ),
       { numRuns: Number(process.env.SYNC_RUNS ?? 150) },
     );
   }, 60_000);

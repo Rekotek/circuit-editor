@@ -58,6 +58,14 @@ interface View {
 
 type Conflict = Extract<PushResult, { kind: 'conflict' }>;
 
+/** Where changes addressed to a document go after it became a copy. */
+interface Moved {
+  readonly id: string;
+  /** The title before the move and that of the copy. */
+  readonly was: string;
+  readonly title: string;
+}
+
 /**
  * The server copy moved on, is gone, or its id is taken: the local version becomes a copy.
  * Only these: any other refusal (a limit of ADR-047, a document too large) would be refused
@@ -68,6 +76,12 @@ const isConflict = (e: unknown): e is ApiError =>
   (e.status === 404 || (e.status === 409 && (e.code === 'conflict' || e.code === 'id-taken')));
 
 const same = (a: Doc, b: Doc): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+const viewOf = (entry: CacheEntry): View => ({
+  base: entry.base,
+  version: entry.version,
+  chain: entry.dirty ? entry.chain : undefined,
+});
 
 /** Is the change that waits in the cache still the one that was sent, or made on top of it? */
 const sameChain = (current: CacheEntry, sent: CacheEntry): boolean =>
@@ -90,8 +104,8 @@ export class SyncEngine {
   private readonly pushes = queueLock();
   private readonly lock: Lock;
   private readonly views = new Map<string, View>();
-  /** Documents that became a copy on a conflict: old id → id of the copy. */
-  private readonly moved = new Map<string, string>();
+  /** Documents that became a copy on a conflict: old id → the copy. */
+  private readonly moved = new Map<string, Moved>();
   /** The conflict that moved each of them, for a caller that still holds the old id. */
   private readonly conflicts = new Map<string, Conflict>();
   /** The latest opening of each document: the answer to an earlier one comes too late. */
@@ -118,18 +132,14 @@ export class SyncEngine {
   ): Promise<T> {
     return this.lock(id, async () => {
       const target = this.moved.get(id);
-      if (target !== undefined) return this.mutate(target, fn);
+      if (target !== undefined) return this.mutate(target.id, fn);
       return fn(id, await this.cache.get(id));
     });
   }
 
   /** The editor of this tab now shows this entry. */
   private show(entry: CacheEntry): void {
-    this.views.set(entry.id, {
-      base: entry.base,
-      version: entry.version,
-      chain: entry.dirty ? entry.chain : undefined,
-    });
+    this.views.set(entry.id, viewOf(entry));
   }
 
   private baseOf(id: string, entry: CacheEntry | null): number | null {
@@ -161,14 +171,28 @@ export class SyncEngine {
     return id;
   }
 
+  /**
+   * A change of an editor that has not heard yet that its document became a copy still has the
+   * old title: the copy keeps its own.
+   */
+  private retitled(id: string, changed: Doc): Doc {
+    let doc = changed;
+    for (let to = this.moved.get(id); to; to = this.moved.get(to.id)) {
+      if (doc.title === to.was) doc = { ...doc, title: to.title };
+    }
+    return doc;
+  }
+
   /** Record a change; `push` sends it. */
-  saveLocal(id: string, doc: Doc): Promise<void> {
+  saveLocal(id: string, changed: Doc): Promise<void> {
     return this.mutate(id, async (target, entry) => {
+      const doc = this.retitled(id, changed);
       if (entry?.dirty && entry.version !== this.views.get(target)?.version) {
         // Another tab's change waits here, and this one was not made on top of it. Neither may
         // replace the other: this one goes on as a copy, as after a conflict with the server.
-        const conflict = await this.putCopy(target, { ...entry, doc });
-        this.unreported.push(conflict);
+        const [conflict, copy] = await this.putCopy(target, { ...entry, doc });
+        this.follow(conflict, doc.title, viewOf(copy));
+        this.reported(conflict);
         return;
       }
       const next: CacheEntry = {
@@ -282,7 +306,11 @@ export class SyncEngine {
   }
 
   private reported(result: PushResult): PushResult {
-    if (result.kind === 'conflict' || result.kind === 'error') this.unreported.push(result);
+    if (
+      (result.kind === 'conflict' || result.kind === 'error') &&
+      !this.unreported.includes(result)
+    )
+      this.unreported.push(result);
     return result;
   }
 
@@ -416,7 +444,7 @@ export class SyncEngine {
         this.views.set(id, { ...view, base: meta.revision });
       // Another tab has sent this change as well and its answer came first (or it was moved to
       // a copy, or deleted): what the cache has now is not for this answer to change.
-      if (!current || !sameChain(current, entry) || (current.base ?? 0) >= meta.revision)
+      if (!current || !sameChain(current, entry) || current.base !== entry.base)
         return { kind: 'saved', pending: current?.dirty === true && this.shows(current) };
       const pending = !same(current.doc, sent);
       const next: CacheEntry = {
@@ -441,12 +469,8 @@ export class SyncEngine {
     return view !== undefined && view.version === entry.version;
   }
 
-  /**
-   * `entry` goes on as a copy, under a lock on its document. From here on, changes this tab
-   * addresses to the old document go into the copy. Recorded here and not after the copy is
-   * sent: the original may be opened again by then.
-   */
-  private async putCopy(from: string, entry: CacheEntry): Promise<Conflict> {
+  /** A copy of `entry` in the cache, not sent yet. */
+  private async putCopy(from: string, entry: CacheEntry): Promise<[Conflict, CacheEntry]> {
     const id = this.opts.newId();
     const title = this.opts.copyTitle(entry.doc.title, (this.opts.now ?? (() => new Date()))());
     const copy: CacheEntry = {
@@ -460,33 +484,46 @@ export class SyncEngine {
       chain: nanoid(),
     };
     await this.cache.put(copy);
-    this.show(copy);
-    const conflict: Conflict = { kind: 'conflict', from, id, title };
-    this.moved.set(from, id);
+    return [{ kind: 'conflict', from, id, title }, copy];
+  }
+
+  /**
+   * The editor of this tab goes on in the copy: from here on, the changes it addresses to the
+   * old document go there. Recorded under the lock on the document and not after the copy is
+   * sent: the original may be opened again by then.
+   */
+  private follow(conflict: Conflict, was: string, view: View): void {
+    const { from, id, title } = conflict;
+    this.moved.set(from, { id, was, title });
     this.conflicts.set(from, conflict);
     this.views.delete(from);
-    return conflict;
+    this.views.set(id, view);
   }
 
   private async keepAsCopy(entry: CacheEntry): Promise<PushResult> {
     const from = entry.id;
-    const conflict = await this.exclusive(from, async (current) => {
+    const { made, told } = await this.exclusive(from, async (current) => {
       const view = this.views.get(from);
       // Changes made since go along, and the original leaves the cache. Not so when another tab
       // has settled `entry` and the cache now has something else.
       const goes = current?.dirty && (sameChain(current, entry) || this.shows(current));
       const latest = goes ? current : entry;
-      const made = await this.putCopy(from, latest);
-      // The editor may show less than the copy has (another tab went on from its change): then
-      // its next change must not replace the copy.
-      if (view && view.version !== latest.version) this.views.set(made.id, { ...view, base: null });
+      const [made, copy] = await this.putCopy(from, latest);
+      // The editor has gone on in a copy of its own change while this one was on its way: this
+      // is another tab's, the editor must not get into it. The list tells about it.
+      const earlier = this.conflicts.get(from);
+      if (!earlier) {
+        // The editor may show less than the copy has (another tab went on from its change):
+        // then its next change must not replace the copy.
+        const behind = view !== undefined && view.version !== latest.version;
+        this.follow(made, latest.doc.title, behind ? { ...view, base: null } : viewOf(copy));
+      }
       if (goes) await this.cache.delete(from);
-      return made;
+      return { made, told: earlier ?? made };
     });
+    if (told !== made) this.reported(made);
     // Best effort: without a connection the copy waits in the cache like any new document.
-    await this.pushes(conflict.id, async () =>
-      this.reported(await this.pushNow(conflict.id, true)),
-    );
-    return conflict;
+    await this.pushes(made.id, async () => this.reported(await this.pushNow(made.id, true)));
+    return told;
   }
 }
