@@ -67,8 +67,8 @@ export async function startSession(next: User, shortSession = false): Promise<vo
 }
 
 /** Unsent changes of the signed-in user: a sign-out would lose them. */
-export async function unsentCount(): Promise<number> {
-  return (await cache.all()).filter((e) => e.dirty).length;
+export function unsentCount(): Promise<number> {
+  return cache.unsent();
 }
 
 /**

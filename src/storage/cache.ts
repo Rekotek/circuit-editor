@@ -71,23 +71,33 @@ export class MemoryCache implements DocCache {
  * some private windows, or a full disk) the second one, for the rest of the page's life.
  * Saving to the server must go on even when nothing can be kept on this computer.
  *
- * The second one is kept up to date with all that this page has read and written: a change that
- * waits when the first one fails must still be sent, not taken for sent because it is not found.
+ * The second one is kept up to date with the documents this page has opened or written: a change
+ * that waits when the first one fails must still be sent, not taken for sent because it is not
+ * found. Documents only seen in the list are left out: another tab may have sent them since.
  */
 export class FallbackCache implements DocCache {
   private failed = false;
+  /** Written or deleted here after the failure: the first cache has something older. */
+  private readonly newer = new Set<string>();
 
   constructor(
     private readonly primary: DocCache,
     private readonly fallback: DocCache,
   ) {}
 
-  /** `mirror` repeats in the second cache what the first one has just done or answered. */
+  /**
+   * `mirror` repeats in the second cache what the first one has just done or answered;
+   * `writes`: the document this call changes.
+   */
   private async run<T>(
     op: (cache: DocCache) => Promise<T>,
     mirror: (result: T) => Promise<unknown>,
+    writes?: string,
   ): Promise<T> {
-    if (this.failed) return op(this.fallback);
+    if (this.failed) {
+      if (writes !== undefined) this.newer.add(writes);
+      return op(this.fallback);
+    }
     let result: T;
     try {
       result = await op(this.primary);
@@ -98,41 +108,63 @@ export class FallbackCache implements DocCache {
           e,
         );
       this.failed = true;
+      if (writes !== undefined) this.newer.add(writes);
       return op(this.fallback);
     }
     await mirror(result);
     return result;
   }
 
-  /** What was read before another call failed must not undo what was written since. */
-  private async read(mirror: () => Promise<unknown>): Promise<void> {
-    if (!this.failed) await mirror();
+  /** Unless another call has failed meanwhile and the document been written since. */
+  private async keep(id: string, entry: CacheEntry | null): Promise<void> {
+    if (this.newer.has(id)) return;
+    await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
   }
 
   get(id: string): Promise<CacheEntry | null> {
     return this.run(
       (c) => c.get(id),
-      (entry) => this.read(() => (entry ? this.fallback.put(entry) : this.fallback.delete(id))),
+      (entry) => this.keep(id, entry),
     );
   }
   put(entry: CacheEntry): Promise<void> {
     // Also when another call has failed meanwhile: the first cache will not be asked again.
     return this.run(
       (c) => c.put(entry),
-      () => this.fallback.put(entry),
+      () => this.keep(entry.id, entry),
+      entry.id,
     );
   }
   delete(id: string): Promise<void> {
     return this.run(
       (c) => c.delete(id),
-      () => this.fallback.delete(id),
+      () => this.keep(id, null),
+      id,
     );
   }
   all(): Promise<CacheEntry[]> {
     return this.run(
       (c) => c.all(),
-      (entries) => this.read(() => Promise.all(entries.map((e) => this.fallback.put(e)))),
+      async (entries) => {
+        if (this.failed) return;
+        const read = new Map(entries.map((e) => [e.id, e]));
+        for (const { id } of await this.fallback.all()) {
+          const entry = read.get(id);
+          await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
+        }
+      },
     );
+  }
+
+  /**
+   * How many documents have changes the server has not confirmed. After a failure also those the
+   * first cache still lets read (a full disk refuses only writing): signing out deletes it.
+   */
+  async unsent(): Promise<number> {
+    const entries = await this.all();
+    const known = new Set([...entries.map((e) => e.id), ...this.newer]);
+    const left = this.failed ? await this.primary.all().catch(() => []) : [];
+    return [...entries, ...left.filter((e) => !known.has(e.id))].filter((e) => e.dirty).length;
   }
 }
 
