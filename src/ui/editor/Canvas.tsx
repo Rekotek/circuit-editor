@@ -233,7 +233,7 @@ export function Canvas({
     const inPopup = (t: EventTarget | null) =>
       t instanceof Element && t.closest('[role=menu],[role=dialog],[role=alertdialog]') !== null;
     const down = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !isField(e.target)) {
+      if (e.code === 'Space' && !isField(e.target) && !inPopup(e.target)) {
         e.preventDefault();
         setSpace(true);
         if (!e.repeat) tap.spaceDown();

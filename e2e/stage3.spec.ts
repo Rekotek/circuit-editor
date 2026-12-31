@@ -65,6 +65,15 @@ async function setTitle(page: Page, title: string): Promise<void> {
   await page.getByTestId('title-input').press('Enter');
 }
 
+/**
+ * The server has the new title and the page knows it. «Сохранено» alone may be left from the
+ * save before: the status is repainted a moment after Enter.
+ */
+async function titleSaved(page: Page, id: string, title: string): Promise<void> {
+  await expect.poll(async () => (await serverDoc(page, id)).body.title).toBe(title);
+  await expect(status(page)).toHaveText(save.saved, { timeout: 5000 });
+}
+
 test('a new schematic is saved on the server, listed after a reload and opens as it was', async ({
   page,
   browserName,
@@ -501,8 +510,8 @@ test('conflict: a stale revision is saved as a copy, the server copy is not over
   const m = mark();
   await open(page);
   await setTitle(page, `Общая ${m}`);
-  await expect(status(page)).toHaveText(save.saved, { timeout: 5000 });
   const id = await docId(page);
+  await titleSaved(page, id, `Общая ${m}`);
 
   // The other computer saves its change first.
   const theirs = await serverDoc(page, id);
@@ -559,8 +568,8 @@ test('conflict: a stale revision is saved as a copy, the server copy is not over
 async function makeConflict(page: Page, m: string): Promise<{ id: string; copyId: string }> {
   await open(page);
   await setTitle(page, `Выбор ${m}`);
-  await expect(status(page)).toHaveText(save.saved, { timeout: 5000 });
   const id = await docId(page);
+  await titleSaved(page, id, `Выбор ${m}`);
   const theirs = await serverDoc(page, id);
   await page.request.put(`/api/documents/${id}`, {
     headers: { 'If-Match': String(theirs.meta.revision) },
@@ -665,8 +674,8 @@ test('a conflict found after the editor was left is reported on the list page', 
   const m = mark();
   await open(page);
   await setTitle(page, `Ушли из редактора ${m}`);
-  await expect(status(page)).toHaveText(save.saved, { timeout: 5000 });
   const id = await docId(page);
+  await titleSaved(page, id, `Ушли из редактора ${m}`);
   const theirs = await serverDoc(page, id);
   await page.request.put(`/api/documents/${id}`, {
     headers: { 'If-Match': String(theirs.meta.revision) },
@@ -688,8 +697,8 @@ test('reload with an unsent change after the server copy moved on: the conflict 
   const m = mark();
   await open(page);
   await setTitle(page, `Перезагрузка ${m}`);
-  await expect(status(page)).toHaveText(save.saved, { timeout: 5000 });
   const id = await docId(page);
+  await titleSaved(page, id, `Перезагрузка ${m}`);
   const theirs = await serverDoc(page, id);
 
   await page.route('**/api/**', (r) => r.abort('internetdisconnected'));

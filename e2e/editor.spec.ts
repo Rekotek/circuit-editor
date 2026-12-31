@@ -21,6 +21,7 @@ import {
   place,
   putCacheRecord,
   watchErrors,
+  openSheetStyle,
 } from './helpers.ts';
 
 const OUT = 'test-results/stage1';
@@ -113,6 +114,7 @@ test('stage 1: build the circuit by mouse, move, rotate, undo, thickness, PDF, d
 
   // Base thickness 0.35 → 0.70 in the sheet properties.
   await page.keyboard.press('Escape');
+  await openSheetStyle(page);
   await page.getByTestId('base-input').fill('0.7');
   await page.getByTestId('base-input').press('Enter');
   expect((await getDoc(page)).style.base).toBe(70);
@@ -358,6 +360,7 @@ test('text and thickness show on the sheet while they are typed; the commit is o
   const thin = await widest();
   const r0 = await revision(page);
 
+  await openSheetStyle(page);
   await page.getByTestId('base-input').fill('0.7');
   await expect.poll(widest).toBeCloseTo(thin * 2, 0);
   expect((await getDoc(page)).style.base).toBe(70);

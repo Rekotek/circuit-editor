@@ -16,7 +16,8 @@ import { CREATE, ifMatch, testApi, type TestApi } from './test-api.ts';
  * docs/DECISIONS.md): the length of titles and theme names for everybody, the number of
  * documents and themes for students only.
  */
-describe('limits (ADR-047)', () => {
+// Hundreds of requests in one test: 5 s are not enough on a busy computer.
+describe('limits (ADR-047)', { timeout: 30_000 }, () => {
   let api: TestApi;
   let anna: string;
   const NOW = '2026-12-10T10:00:00.000Z';

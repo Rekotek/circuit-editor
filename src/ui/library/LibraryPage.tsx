@@ -33,8 +33,6 @@ interface Listing {
   readonly themes: readonly Theme[];
   /** The server was not reachable: `docs` are the documents cached on this computer. */
   readonly offline: boolean;
-  /** What happened to changes that waited to be sent, when the author has to know. */
-  readonly notices: readonly string[];
 }
 
 /** A cached schematic as a row of the list; one the server never had has no dates. */
@@ -58,7 +56,7 @@ const cachedMeta = (e: CacheEntry): DocMeta =>
 /** What is on this computer, shown when the server is not reachable. */
 async function cachedListing(): Promise<Listing> {
   const docs = (await cache.all()).map(cachedMeta);
-  return { docs, themes: [], offline: true, notices: [] };
+  return { docs, themes: [], offline: true };
 }
 
 /** A conflict or a refusal nobody saw, in words; a refusal for a limit (ADR-047) names it. */
@@ -75,15 +73,13 @@ async function loadListing(): Promise<Listing> {
     // First what waits on this computer, so that the list already shows it.
     await engine.pushAll();
     const [docs, themes] = await Promise.all([api.listDocuments(), api.listThemes()]);
-    // Conflicts and refusals no editor was open to show (also from the editor just left).
-    const notices = await Promise.all(engine.takeUnreported().map(awayNotice));
     // A schematic the server refused to take (a limit, ADR-047) exists only on this computer:
     // it stays in the list, so that it can be opened, corrected or deleted.
     const known = new Set(docs.map((d) => d.id));
     const waiting = (await cache.all())
       .filter((e) => e.dirty && e.meta === null && !known.has(e.id))
       .map(cachedMeta);
-    return { docs: [...waiting, ...docs], themes, offline: false, notices };
+    return { docs: [...waiting, ...docs], themes, offline: false };
   } catch (e) {
     if (isUnreachable(e)) return cachedListing();
     throw e;
@@ -128,12 +124,28 @@ export function LibraryPage({ search }: { search: string }): ReactElement {
   /** Notices about changes that waited: they stay until the author closes them. */
   const [away, setAway] = useState<readonly string[]>([]);
 
+  /** Is this page still on screen? A slow load goes on after the author has left it. */
+  const onScreen = useRef(false);
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
+
   const reload = useCallback(async () => {
     try {
       const next = await loadListing();
+      // Nobody would see the notices here: they wait in the engine for the next page.
+      if (!onScreen.current) return;
       setListing(next);
+      // Conflicts and refusals no editor was open to show (also from the editor just left).
+      // Without a connection the list of what was sent is not known yet: they wait as well.
+      const notices = next.offline
+        ? []
+        : await Promise.all(engine.takeUnreported().map(awayNotice));
       // The same refusal comes back on every reload while the change waits: say it once.
-      if (next.notices.length > 0) setAway((old) => [...new Set([...old, ...next.notices])]);
+      if (notices.length > 0) setAway((old) => [...new Set([...old, ...notices])]);
       setFatal(undefined);
     } catch (e) {
       setFatal(errorMessage(e));

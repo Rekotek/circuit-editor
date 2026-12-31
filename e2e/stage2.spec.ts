@@ -19,6 +19,7 @@ import {
   place,
   watchErrors,
   openWith,
+  openSheetStyle,
 } from './helpers.ts';
 
 const OUT = 'test-results/stage2';
@@ -174,6 +175,7 @@ test('teaching layout: title, text block, parts list, pupil PDF; everything surv
   await page.getByTestId('title-input').press('Enter');
   await page.getByTestId('subtitle-input').fill('Nodarbība 3');
   await page.getByTestId('subtitle-input').press('Enter');
+  await openSheetStyle(page);
   await page.getByTestId('label-size-input').fill('4');
   await page.getByTestId('label-size-input').press('Enter');
   await page.getByTestId('bom-visible').check();

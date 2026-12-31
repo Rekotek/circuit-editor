@@ -54,11 +54,14 @@ export function CatalogPanel({
   store,
   fonts,
   onChoose,
+  onShortcuts,
 }: {
   store: EditorStore;
   fonts: FontSet;
   /** A tool or a part was chosen: a slid-over panel closes (narrow window, ADR-032). */
   onChoose?: () => void;
+  /** Show the window with the editor's keys. */
+  onShortcuts: () => void;
 }): ReactElement {
   const { tool } = useEditor(store);
   const choose = (t: Tool) => {
@@ -79,18 +82,31 @@ export function CatalogPanel({
     <aside className="panel left">
       {/* Tools and the search stay in view; the list of parts scrolls under them. */}
       <div className="panel-head">
-        <h2>{ui.editor.tools}</h2>
+        <div className="head-row">
+          <h2>{ui.editor.tools}</h2>
+          <button
+            className="btn btn-quiet btn-small"
+            onClick={onShortcuts}
+            title={ui.editor.shortcuts.openHint}
+            data-testid="shortcuts-open"
+          >
+            {ui.editor.shortcuts.open}
+          </button>
+        </div>
         <div className="tools">
           <button
             className={tool.kind === 'select' ? 'active' : ''}
             onClick={() => choose({ kind: 'select' })}
+            title={ui.editor.toolTitles.select}
             data-testid="tool-select"
           >
             {ui.editor.toolSelect}
+            <kbd>Esc</kbd>
           </button>
           <button
             className={tool.kind === 'wire' ? 'active' : ''}
             onClick={() => choose({ kind: 'wire' })}
+            title={ui.editor.toolTitles.wire}
             data-testid="tool-wire"
           >
             {ui.editor.toolWire}
@@ -99,6 +115,7 @@ export function CatalogPanel({
           <button
             className={tool.kind === 'junction' ? 'active' : ''}
             onClick={() => choose({ kind: 'junction' })}
+            title={ui.editor.toolTitles.junction}
             data-testid="tool-junction"
           >
             {ui.editor.toolJunction}
@@ -107,6 +124,7 @@ export function CatalogPanel({
           <button
             className={tool.kind === 'text' ? 'active' : ''}
             onClick={() => choose({ kind: 'text' })}
+            title={ui.editor.toolTitles.text}
             data-testid="tool-text"
           >
             {ui.editor.toolText}

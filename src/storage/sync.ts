@@ -75,6 +75,8 @@ export class SyncEngine {
   private readonly conflicts = new Map<string, Extract<PushResult, { kind: 'conflict' }>>();
   /** What this tab wrote last for each document: tells its own change from another tab's. */
   private readonly written = new Map<string, Doc>();
+  /** The latest opening of each document: the answer to an earlier one comes too late. */
+  private readonly openings = new Map<string, number>();
   private unreported: Reportable[] = [];
 
   constructor(
@@ -151,38 +153,63 @@ export class SyncEngine {
    * otherwise the server copy, otherwise the cached one. Null: there is no such document.
    */
   async open(id: string): Promise<Opened | null> {
-    // Opened again after it became a copy on a conflict: this is the original once more.
-    this.moved.delete(id);
-    this.conflicts.delete(id);
-    this.written.delete(id);
-    const entry = await this.cache.get(id);
-    if (entry?.dirty) {
-      this.bases.set(id, entry.base);
-      return { doc: entry.doc, offline: false, dirty: true };
-    }
+    const opening = (this.openings.get(id) ?? 0) + 1;
+    this.openings.set(id, opening);
+    // An opening the author has left still gets its answer; by then the document may be open
+    // again, and what it is edited from must not change under the editor.
+    const latest = () => this.openings.get(id) === opening;
+    // With nothing in between: a send of the same document may be under way, and it moves the
+    // entry to a copy or confirms it. The send itself is not waited for: it may hang.
+    const entry = await this.queue(this.locks, id, async () => {
+      // Opened again after it became a copy on a conflict: this is the original once more.
+      this.moved.delete(id);
+      this.conflicts.delete(id);
+      this.written.delete(id);
+      const cached = await this.cache.get(id);
+      if (cached?.dirty) this.bases.set(id, cached.base);
+      return cached;
+    });
+    if (entry?.dirty) return { doc: entry.doc, offline: false, dirty: true };
     try {
       const { meta, doc } = await this.api.getDocument(id);
-      this.bases.set(id, meta.revision);
-      await this.mutate(id, async (target, current) => {
-        // A change made in another tab meanwhile is not replaced by what was just read.
-        if (current?.dirty) return;
+      return await this.queue(this.locks, id, async () => {
+        const read = { doc, offline: false, dirty: false };
+        if (!latest()) return read;
+        // It may have become a copy while the answer was on its way: this is the original.
+        this.moved.delete(id);
+        this.conflicts.delete(id);
+        // A change made meanwhile (in another tab) wins, as above, on the revision it was made from.
+        const current = await this.cache.get(id);
+        if (current?.dirty) {
+          this.bases.set(id, current.base);
+          return { doc: current.doc, offline: false, dirty: true };
+        }
+        this.bases.set(id, meta.revision);
         await this.cache.put({
-          id: target,
+          id,
           doc,
           meta,
           base: meta.revision,
           themeId: meta.themeId,
           dirty: false,
         });
+        return read;
       });
-      return { doc, offline: false, dirty: false };
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        await this.cache.delete(id);
-        return null;
+        return this.queue(this.locks, id, async () => {
+          const current = await this.cache.get(id);
+          if (current?.dirty) {
+            // A change that waits is kept: sending it makes a copy.
+            if (latest()) this.bases.set(id, current.base);
+            return { doc: current.doc, offline: false, dirty: true };
+          }
+          if (latest()) await this.cache.delete(id);
+          return null;
+        });
       }
       if (isUnreachable(e) && entry) {
-        this.bases.set(id, entry.base);
+        if (latest()) this.bases.set(id, entry.base);
         return { doc: entry.doc, offline: true, dirty: false };
       }
       throw e;
@@ -195,7 +222,6 @@ export class SyncEngine {
       const earlier = this.conflicts.get(id);
       if (earlier) return earlier;
       const result = await this.pushNow(id);
-      if (result.kind === 'conflict') this.conflicts.set(result.from, result);
       if (result.kind === 'conflict' || result.kind === 'error') this.unreported.push(result);
       return result;
     });
@@ -329,7 +355,7 @@ export class SyncEngine {
 
   private async keepAsCopy(from: string, entry: CacheEntry): Promise<PushResult> {
     const id = this.opts.newId();
-    const title = await this.mutate(from, async (target, current) => {
+    const conflict = await this.mutate(from, async (target, current) => {
       const latest = current ?? entry;
       const copyTitle = this.opts.copyTitle(
         latest.doc.title,
@@ -346,12 +372,15 @@ export class SyncEngine {
       });
       await this.cache.delete(target);
       // From here on, changes addressed to the old document go into the copy.
+      // Recorded here and not after the copy is sent: the original may be opened again by then.
+      const result = { kind: 'conflict', from: target, id, title: copyTitle } as const;
       this.moved.set(target, id);
+      this.conflicts.set(target, result);
       this.bases.delete(target);
-      return copyTitle;
+      return result;
     });
     // Best effort: without a connection the copy waits in the cache like any new document.
     await this.push(id);
-    return { kind: 'conflict', from, id, title };
+    return conflict;
   }
 }
