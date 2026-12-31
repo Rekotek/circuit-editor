@@ -49,11 +49,12 @@ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://schemes.scripto
 curl -s -o /dev/null -w "%{http_code}\n" https://ecde.tarastkachenko.workers.dev/
 curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://schemes.scriptorium.cc/api/health
 curl -s -o /dev/null -D - https://schemes.scriptorium.cc/api/health | grep -i strict-transport-security
+curl -s -o /dev/null -D - https://schemes.scriptorium.cc/ | grep -i -E "content-security-policy|x-frame-options"
 npx wrangler deployments list
 npx wrangler d1 migrations list ecde --remote --config wrangler.jsonc
 ```
 
-Ожидается: `workers.dev` — 404 с кодом Cloudflare 1042; «No migrations to apply»; `/api/health` — 200 `{"ok":true,"service":"ecde"}`; `curl -s -o /dev/null -w "%{http_code}\n" https://schemes.scriptorium.cc/api/documents` — 401; `http://…/api/health` — `301 https://schemes.scriptorium.cc/api/health`; строка `strict-transport-security: max-age=31536000`; главная страница — форма входа.
+Ожидается: `workers.dev` — 404 с кодом Cloudflare 1042; «No migrations to apply»; `/api/health` — 200 `{"ok":true,"service":"ecde"}`; `curl -s -o /dev/null -w "%{http_code}\n" https://schemes.scriptorium.cc/api/documents` — 401; `http://…/api/health` — `301 https://schemes.scriptorium.cc/api/health`; строка `strict-transport-security: max-age=31536000`; у главной страницы — `content-security-policy` и `x-frame-options: DENY` (`public/_headers`); главная страница — форма входа.
 После входа автора: «Мои схемы» открываются, схема сохраняется со статусом «Сохранено», на втором компьютере она в списке.
 
 ## Пароль автора

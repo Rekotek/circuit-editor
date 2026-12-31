@@ -368,6 +368,213 @@ describe('session: the cache cannot be written', () => {
     session.dispose();
   });
 
+  /** Works until told to break; what it had stays in it, out of reach. */
+  class BreakingCache extends MemoryCache {
+    broken = false;
+    private guard<T>(op: () => Promise<T>): Promise<T> {
+      return this.broken ? Promise.reject(new Error('the connection was lost')) : op();
+    }
+    override get(id: string): Promise<CacheEntry | null> {
+      return this.guard(() => super.get(id));
+    }
+    override put(entry: CacheEntry): Promise<void> {
+      return this.guard(() => super.put(entry));
+    }
+    override delete(id: string): Promise<void> {
+      return this.guard(() => super.delete(id));
+    }
+    override all(): Promise<CacheEntry[]> {
+      return this.guard(() => super.all());
+    }
+  }
+
+  const withFallback = async () => {
+    const api = new FakeApi();
+    await api.createDocument('d1', titled('Исходная'), null);
+    const idb = new BreakingCache();
+    let ids = 0;
+    const engine = () =>
+      new SyncEngine(api, new FallbackCache(idb, new MemoryCache()), {
+        newId: () => `n${++ids}`,
+        copyTitle: (t) => `${t} (копия)`,
+      });
+    return { api, idb, engine };
+  };
+
+  it('breaks between writing the change and sending it: the change still reaches the server', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { api, idb, engine } = await withFallback();
+    const tab = engine();
+    await tab.open('d1');
+    await tab.saveLocal('d1', titled('Правка'));
+    idb.broken = true;
+    expect(await tab.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('d1')?.doc.title).toBe('Правка');
+    // The next change goes on from there: no conflict with our own save.
+    await tab.saveLocal('d1', titled('Ещё правка'));
+    expect(await tab.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect([...api.docs.values()].map((d) => d.doc.title)).toEqual(['Ещё правка']);
+    warn.mockRestore();
+  });
+
+  it('breaks after a change left from an earlier visit was opened: it is sent, too', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { api, idb, engine } = await withFallback();
+    const before = engine();
+    await before.open('d1');
+    await before.saveLocal('d1', titled('Вчерашняя'));
+    const tab = engine();
+    expect(await tab.open('d1')).toMatchObject({ dirty: true });
+    idb.broken = true;
+    expect(await tab.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('d1')?.doc.title).toBe('Вчерашняя');
+    warn.mockRestore();
+  });
+
+  it('breaks after the list was read: a change of another tab is not sent from memory', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { api, idb, engine } = await withFallback();
+    const editor = engine();
+    await editor.open('d1');
+    await editor.saveLocal('d1', titled('Первая'));
+    const created = await editor.createLocal(titled('Новая'));
+    const mine = new FallbackCache(idb, new MemoryCache());
+    const tab = new SyncEngine(api, mine, { newId: () => 'copy', copyTitle: (t) => t });
+    await mine.all();
+    // The other tab sends its change and one more, and deletes the new schematic.
+    await editor.push('d1');
+    await editor.saveLocal('d1', titled('Вторая'));
+    await editor.push('d1');
+    idb.entries.delete(created);
+    idb.broken = true;
+    await tab.pushAll();
+    expect([...api.docs.values()].map((d) => d.doc.title)).toEqual(['Вторая']);
+    warn.mockRestore();
+  });
+
+  it('breaks for another call while a waiting change is being opened: it is still sent', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { api, idb } = await withFallback();
+    const before = new SyncEngine(api, idb, { newId: () => 'n', copyTitle: (t) => t });
+    await before.open('d1');
+    await before.saveLocal('d1', titled('Вчерашняя'));
+    const cache = new FallbackCache(idb, new MemoryCache());
+    const tab = new SyncEngine(api, cache, { newId: () => 'n', copyTitle: (t) => t });
+    const get = idb.get.bind(idb);
+    idb.get = async (id) => {
+      const entry = await get(id);
+      idb.get = get;
+      idb.broken = true;
+      await cache.get('other');
+      return entry;
+    };
+    expect(await tab.open('d1')).toMatchObject({ dirty: true });
+    expect(await tab.push('d1')).toEqual({ kind: 'saved', pending: false });
+    expect(api.docs.get('d1')?.doc.title).toBe('Вчерашняя');
+    warn.mockRestore();
+  });
+
+  describe('refuses to write but can be read (a full disk)', () => {
+    const fullDisk = async () => {
+      const { api, idb, engine } = await withFallback();
+      await api.createDocument('d2', titled('Вторая схема'), null);
+      const before = engine();
+      for (const id of ['d1', 'd2']) {
+        await before.open(id);
+        await before.saveLocal(id, titled(`Вчерашняя ${id}`));
+      }
+      const put = idb.put.bind(idb);
+      idb.put = () => Promise.reject(new Error('QuotaExceededError'));
+      const cache = new FallbackCache(idb, new MemoryCache());
+      const tab = new SyncEngine(api, cache, { newId: () => 'copy', copyTitle: (t) => t });
+      const unsent = async () => (await cache.all()).filter((e) => e.dirty).map((e) => e.id);
+      await tab.createLocal(titled('Новая'), null, 'new');
+      return { api, tab, unsent, put };
+    };
+    let warn: { mockRestore: () => void };
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+    afterEach(() => warn.mockRestore());
+
+    it('changes of an earlier visit still count as unsent, also after one is opened', async () => {
+      const { tab, unsent } = await fullDisk();
+      expect((await unsent()).sort()).toEqual(['d1', 'd2', 'new']);
+      expect(await tab.open('d1')).toMatchObject({ doc: { title: 'Вчерашняя d1' }, dirty: true });
+      expect((await unsent()).sort()).toEqual(['d1', 'd2', 'new']);
+    });
+
+    it('all of them are sent, once', async () => {
+      const { api, tab, unsent } = await fullDisk();
+      const results = await tab.pushAll();
+      expect(results.map((r) => r.kind)).toEqual(['saved', 'saved', 'saved']);
+      expect([...api.docs.values()].map((d) => d.doc.title).sort()).toEqual([
+        'Вчерашняя d1',
+        'Вчерашняя d2',
+        'Новая',
+      ]);
+      expect(await unsent()).toEqual([]);
+    });
+
+    it('a change another tab has written since counts', async () => {
+      const { api, tab, unsent, put } = await fullDisk();
+      await api.createDocument('d3', titled('Третья'), null);
+      await tab.themeOf('d3');
+      await put({
+        id: 'd3',
+        doc: titled('Правка другой вкладки'),
+        meta: null,
+        base: 1,
+        themeId: null,
+        dirty: true,
+      });
+      expect(await unsent()).toContain('d3');
+    });
+  });
+
+  it('breaks for another call while the change is being written: the change is not lost', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { idb } = await withFallback();
+    const cache = new FallbackCache(idb, new MemoryCache());
+    const put = idb.put.bind(idb);
+    let written: () => void = () => undefined;
+    idb.put = async (entry) => {
+      await put(entry);
+      await new Promise<void>((resolve) => (written = resolve));
+    };
+    const entry: CacheEntry = {
+      id: 'd1',
+      doc: titled('Правка'),
+      meta: null,
+      base: null,
+      themeId: null,
+      dirty: true,
+    };
+    const writing = cache.put(entry);
+    await Promise.resolve();
+    idb.broken = true;
+    await cache.get('other');
+    written();
+    await writing;
+    expect(await cache.get('d1')).toBe(entry);
+    warn.mockRestore();
+  });
+
+  it('breaks after everything was sent: nothing is sent twice', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { api, idb, engine } = await withFallback();
+    const tab = engine();
+    await tab.open('d1');
+    await tab.saveLocal('d1', titled('Правка'));
+    await tab.push('d1');
+    const revision = api.docs.get('d1')?.meta.revision;
+    idb.broken = true;
+    expect(await tab.pushAll()).toEqual([]);
+    expect(api.docs.get('d1')?.meta.revision).toBe(revision);
+    expect(api.docs.size).toBe(1);
+    warn.mockRestore();
+  });
+
   it('without any working cache the status is an error, never «Сохранено»', async () => {
     const api = new FakeApi();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

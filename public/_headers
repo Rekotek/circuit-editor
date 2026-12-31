@@ -1,0 +1,6 @@
+# Pages and files of the site; /api/* is answered by the Worker and is not covered.
+# style-src: /lab puts the font faces into a <style> element.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff

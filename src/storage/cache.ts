@@ -68,44 +68,91 @@ export class MemoryCache implements DocCache {
 
 /**
  * The first cache while it works; after its first failure (IndexedDB closed to the page, as in
- * some private windows, or a full disk) the second one, for the rest of the page's life.
- * Saving to the server must go on even when nothing can be kept on this computer.
+ * some private windows, or a full disk) changes are kept in the second one, for the rest of the
+ * page's life. Saving to the server must go on even when nothing can be kept on this computer.
+ *
+ * What has not been changed here since the failure is still read from the first cache if it
+ * answers: a full disk refuses only writing, and other tabs go on. If it does not, the second one
+ * has what this page has opened or written: a change that waits must still be sent, not taken for
+ * sent because it is not found.
  */
 export class FallbackCache implements DocCache {
-  private current: DocCache;
+  private failed = false;
+  /** Written or deleted here since the failure: the first cache has something older. */
+  private readonly newer = new Set<string>();
 
   constructor(
-    primary: DocCache,
+    private readonly primary: DocCache,
     private readonly fallback: DocCache,
-  ) {
-    this.current = primary;
-  }
+  ) {}
 
-  private async run<T>(op: (cache: DocCache) => Promise<T>): Promise<T> {
-    if (this.current === this.fallback) return op(this.fallback);
-    try {
-      return await op(this.current);
-    } catch (e) {
+  private fail(e: unknown): void {
+    if (!this.failed)
       console.warn(
         'The local cache failed; changes are kept in memory until the page is closed',
         e,
       );
-      this.current = this.fallback;
-      return op(this.fallback);
-    }
+    this.failed = true;
   }
 
-  get(id: string): Promise<CacheEntry | null> {
-    return this.run((c) => c.get(id));
+  /** The second cache repeats the first, unless it has something newer. */
+  private async mirror(id: string, entry: CacheEntry | null): Promise<void> {
+    if (this.newer.has(id)) return;
+    await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
   }
+
+  async get(id: string): Promise<CacheEntry | null> {
+    if (!this.newer.has(id)) {
+      try {
+        const entry = await this.primary.get(id);
+        await this.mirror(id, entry);
+        // Written here while the first cache was asked: the answer is out of date.
+        if (!this.newer.has(id)) return entry;
+      } catch (e) {
+        this.fail(e);
+      }
+    }
+    return this.fallback.get(id);
+  }
+
+  async all(): Promise<CacheEntry[]> {
+    let read: CacheEntry[];
+    try {
+      read = await this.primary.all();
+    } catch (e) {
+      this.fail(e);
+      return this.fallback.all();
+    }
+    const byId = new Map(read.map((e) => [e.id, e]));
+    // Documents only seen here are not kept: another tab may send them before a failure.
+    for (const { id } of await this.fallback.all()) await this.mirror(id, byId.get(id) ?? null);
+    const changed = (await this.fallback.all()).filter((e) => this.newer.has(e.id));
+    return [...read.filter((e) => !this.newer.has(e.id)), ...changed];
+  }
+
   put(entry: CacheEntry): Promise<void> {
-    return this.run((c) => c.put(entry));
+    return this.write(entry.id, entry, () => this.primary.put(entry));
   }
+
   delete(id: string): Promise<void> {
-    return this.run((c) => c.delete(id));
+    return this.write(id, null, () => this.primary.delete(id));
   }
-  all(): Promise<CacheEntry[]> {
-    return this.run((c) => c.all());
+
+  private async write(
+    id: string,
+    entry: CacheEntry | null,
+    op: () => Promise<void>,
+  ): Promise<void> {
+    if (!this.failed) {
+      try {
+        await op();
+        return await this.mirror(id, entry);
+      } catch (e) {
+        this.fail(e);
+      }
+    }
+    this.newer.add(id);
+    await (entry ? this.fallback.put(entry) : this.fallback.delete(id));
   }
 }
 
