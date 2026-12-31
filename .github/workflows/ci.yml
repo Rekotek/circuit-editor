@@ -50,8 +50,9 @@ jobs:
       - run: npm ci
       # The browser versions follow @playwright/test in package-lock.json.
       - run: npx playwright install ${{ matrix.browser }}
-      # No retries: they would hide the flaky test listed in docs/PROGRESS.md.
-      - run: npm run test:e2e -- --project=${{ matrix.browser }}
+      # No retries: they would hide the flaky tests listed in docs/PROGRESS.md. A failure keeps its
+      # trace instead: `npx playwright show-trace <trace.zip>`.
+      - run: npm run test:e2e -- --project=${{ matrix.browser }} --trace=retain-on-failure
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
