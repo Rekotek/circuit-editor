@@ -1,7 +1,9 @@
+import { nanoid } from 'nanoid';
 import type { Doc } from '../model/document.ts';
 import { ApiError, isUnreachable, type Api } from './api.ts';
 import type { CacheEntry, DocCache } from './cache.ts';
 import { docMetaSchema, validDocument, type DocMeta } from './contract.ts';
+import { queueLock, type Lock } from './locks.ts';
 
 /** Outcome of sending one document to the server. */
 export type PushResult =
@@ -38,6 +40,30 @@ export interface SyncOptions {
   /** Title of the copy made on a conflict: «<название> (копия, <дата>)». */
   readonly copyTitle: (title: string, at: Date) => string;
   readonly now?: () => Date;
+  /**
+   * Held while one cache entry is read and written, never across the network. Tabs that share
+   * the cache must share the lock; without it, the engine is alone with its cache.
+   */
+  readonly lock?: Lock;
+}
+
+/** What the editor of this tab shows of a document. */
+interface View {
+  /** The server revision it is based on; null: not on the server. */
+  readonly base: number | null;
+  /** The cache entry it was opened from or written to last (`CacheEntry.version`, `.chain`). */
+  readonly version: string | undefined;
+  readonly chain: string | undefined;
+}
+
+type Conflict = Extract<PushResult, { kind: 'conflict' }>;
+
+/** Where changes addressed to a document go after it became a copy. */
+interface Moved {
+  readonly id: string;
+  /** The title before the move and that of the copy. */
+  readonly was: string;
+  readonly title: string;
 }
 
 /**
@@ -51,6 +77,16 @@ const isConflict = (e: unknown): e is ApiError =>
 
 const same = (a: Doc, b: Doc): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
 
+const viewOf = (entry: CacheEntry): View => ({
+  base: entry.base,
+  version: entry.version,
+  chain: entry.dirty ? entry.chain : undefined,
+});
+
+/** Is the change that waits in the cache still the one that was sent, or made on top of it? */
+const sameChain = (current: CacheEntry, sent: CacheEntry): boolean =>
+  current.dirty && current.chain === sent.chain;
+
 /** How many unanswered sends of one document are remembered. */
 const SENT_KEPT = 4;
 
@@ -58,23 +94,20 @@ const SENT_KEPT = 4;
  * The server is the source of truth, the cache holds what was read and what waits to be sent.
  * A local change is never dropped and never overwrites a newer server copy.
  *
- * One engine serves one tab. The revision a document is edited from is remembered per tab
- * (`bases`) and written into the cache together with every change: two tabs on one document
- * share the cache, and the tab with the stale copy must still send its own stale revision.
+ * One engine serves one tab. The tabs of a browser share the cache, and the entry of a document
+ * has room for one unsent change. What the editor of this tab shows is remembered here (`views`):
+ * a change made from anything else than the unsent one in the cache becomes a copy at once, and
+ * a change made from an older revision goes out with that revision and gets its conflict.
  */
 export class SyncEngine {
   /** Pushes of one document run one after another (the network is inside). */
-  private readonly pushes = new Map<string, Promise<unknown>>();
-  /** Read-modify-write of one cache entry runs one after another (never across the network). */
-  private readonly locks = new Map<string, Promise<unknown>>();
-  /** Server revision this tab's copy of a document is based on; null: not on the server. */
-  private readonly bases = new Map<string, number | null>();
-  /** Documents that became a copy on a conflict: old id → id of the copy. */
-  private readonly moved = new Map<string, string>();
+  private readonly pushes = queueLock();
+  private readonly lock: Lock;
+  private readonly views = new Map<string, View>();
+  /** Documents that became a copy on a conflict: old id → the copy. */
+  private readonly moved = new Map<string, Moved>();
   /** The conflict that moved each of them, for a caller that still holds the old id. */
-  private readonly conflicts = new Map<string, Extract<PushResult, { kind: 'conflict' }>>();
-  /** What this tab wrote last for each document: tells its own change from another tab's. */
-  private readonly written = new Map<string, Doc>();
+  private readonly conflicts = new Map<string, Conflict>();
   /** The latest opening of each document: the answer to an earlier one comes too late. */
   private readonly openings = new Map<string, number>();
   private unreported: Reportable[] = [];
@@ -83,37 +116,38 @@ export class SyncEngine {
     private readonly api: Api,
     private readonly cache: DocCache,
     private readonly opts: SyncOptions,
-  ) {}
-
-  private queue<T>(
-    chains: Map<string, Promise<unknown>>,
-    id: string,
-    fn: () => Promise<T>,
-  ): Promise<T> {
-    const run = (chains.get(id) ?? Promise.resolve()).then(fn);
-    const settled = run.catch(() => undefined);
-    chains.set(id, settled);
-    void settled.then(() => {
-      if (chains.get(id) === settled) chains.delete(id);
-    });
-    return run;
+  ) {
+    this.lock = opts.lock ?? queueLock();
   }
 
-  /** Change the cache entry of `id` (following it to its conflict copy) with nothing in between. */
+  /** Read and change the cache entry of `id` with nothing in between. */
+  private exclusive<T>(id: string, fn: (entry: CacheEntry | null) => Promise<T>): Promise<T> {
+    return this.lock(id, async () => fn(await this.cache.get(id)));
+  }
+
+  /** The same for a caller that may still hold the old id: follows it to the conflict copy. */
   private mutate<T>(
     id: string,
     fn: (id: string, entry: CacheEntry | null) => Promise<T>,
   ): Promise<T> {
-    return this.queue(this.locks, id, async () => {
+    return this.lock(id, async () => {
       const target = this.moved.get(id);
-      if (target !== undefined) return this.mutate(target, fn);
+      if (target !== undefined) return this.mutate(target.id, fn);
       return fn(id, await this.cache.get(id));
     });
   }
 
+  /** The editor of this tab now shows this entry. */
+  private show(entry: CacheEntry): void {
+    this.views.set(entry.id, viewOf(entry));
+  }
+
   private baseOf(id: string, entry: CacheEntry | null): number | null {
-    const known = this.bases.get(id);
-    return known !== undefined ? known : (entry?.base ?? null);
+    const view = this.views.get(id);
+    // Written by this tab, then perhaps sent by another one (the list page sends whatever
+    // waits): the entry knows the revision that tab got back.
+    if (!view || (entry && entry.version === view.version)) return entry?.base ?? null;
+    return view.base;
   }
 
   /** A new document that exists only here until it is pushed. Returns its id. */
@@ -122,29 +156,59 @@ export class SyncEngine {
     themeId: string | null = null,
     id = this.opts.newId(),
   ): Promise<string> {
-    this.bases.set(id, null);
-    await this.cache.put({ id, doc, meta: null, base: null, themeId, dirty: true });
+    const entry: CacheEntry = {
+      id,
+      doc,
+      meta: null,
+      base: null,
+      themeId,
+      dirty: true,
+      version: nanoid(),
+      chain: nanoid(),
+    };
+    await this.cache.put(entry);
+    this.show(entry);
     return id;
   }
 
+  /**
+   * A change of an editor that has not heard yet that its document became a copy still has the
+   * old title: the copy keeps its own.
+   */
+  private retitled(id: string, changed: Doc): Doc {
+    let doc = changed;
+    for (let to = this.moved.get(id); to; to = this.moved.get(to.id)) {
+      if (doc.title === to.was) doc = { ...doc, title: to.title };
+    }
+    return doc;
+  }
+
   /** Record a change; `push` sends it. */
-  saveLocal(id: string, doc: Doc): Promise<void> {
+  saveLocal(id: string, changed: Doc): Promise<void> {
     return this.mutate(id, async (target, entry) => {
-      // Another tab (the list page sends whatever waits) has sent this tab's last change:
-      // the document here is now based on the revision that tab got back.
-      const last = this.written.get(target);
-      if (entry && !entry.dirty && last && same(entry.doc, last))
-        this.bases.set(target, entry.base);
-      await this.cache.put({
+      const doc = this.retitled(id, changed);
+      if (entry?.dirty && entry.version !== this.views.get(target)?.version) {
+        // Another tab's change waits here, and this one was not made on top of it. Neither may
+        // replace the other: this one goes on as a copy, as after a conflict with the server.
+        const [conflict, copy] = await this.putCopy(target, { ...entry, doc });
+        this.follow(conflict, doc.title, viewOf(copy));
+        this.reported(conflict);
+        return;
+      }
+      const next: CacheEntry = {
         id: target,
         doc,
         meta: entry?.meta ?? null,
         base: this.baseOf(target, entry),
         themeId: entry?.themeId ?? null,
         dirty: true,
+        version: nanoid(),
+        // An entry of the time before chains goes on without one until it is sent.
+        ...(entry?.dirty ? { chain: entry.chain } : { chain: nanoid() }),
         ...(entry?.sent ? { sent: entry.sent } : {}),
-      });
-      this.written.set(target, doc);
+      };
+      await this.cache.put(next);
+      this.show(next);
     });
   }
 
@@ -160,48 +224,55 @@ export class SyncEngine {
     const latest = () => this.openings.get(id) === opening;
     // With nothing in between: a send of the same document may be under way, and it moves the
     // entry to a copy or confirms it. The send itself is not waited for: it may hang.
-    const entry = await this.queue(this.locks, id, async () => {
+    const entry = await this.exclusive(id, (cached) => {
       // Opened again after it became a copy on a conflict: this is the original once more.
       this.moved.delete(id);
       this.conflicts.delete(id);
-      this.written.delete(id);
-      const cached = await this.cache.get(id);
-      if (cached?.dirty) this.bases.set(id, cached.base);
-      return cached;
+      this.views.delete(id);
+      if (cached) this.show(cached);
+      return Promise.resolve(cached);
     });
     if (entry?.dirty) return { doc: entry.doc, offline: false, dirty: true };
     try {
       const { meta, doc } = await this.api.getDocument(id);
-      return await this.queue(this.locks, id, async () => {
+      return await this.exclusive(id, async (current) => {
         const read = { doc, offline: false, dirty: false };
         if (!latest()) return read;
         // It may have become a copy while the answer was on its way: this is the original.
         this.moved.delete(id);
         this.conflicts.delete(id);
-        // A change made meanwhile (in another tab) wins, as above, on the revision it was made from.
-        const current = await this.cache.get(id);
-        if (current?.dirty) {
-          this.bases.set(id, current.base);
-          return { doc: current.doc, offline: false, dirty: true };
+        // A change made meanwhile (in another tab) wins, as above, on the revision it was made
+        // from; so does one that has been sent since the server gave this answer. (Without a
+        // change meanwhile the server is right: it may have been restored to an older revision.)
+        const newer =
+          current !== null && current.base !== entry?.base && (current.base ?? 0) > meta.revision;
+        if (current && (current.dirty || newer)) {
+          this.show(current);
+          return { doc: current.doc, offline: false, dirty: current.dirty };
         }
-        this.bases.set(id, meta.revision);
-        await this.cache.put({
+        const next: CacheEntry = {
           id,
           doc,
           meta,
           base: meta.revision,
           themeId: meta.themeId,
           dirty: false,
-        });
+          // The same revision is the same document: a tab that shows it still does.
+          version:
+            current?.base === meta.revision && current.version !== undefined
+              ? current.version
+              : nanoid(),
+        };
+        await this.cache.put(next);
+        this.show(next);
         return read;
       });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        return this.queue(this.locks, id, async () => {
-          const current = await this.cache.get(id);
+        return this.exclusive(id, async (current) => {
           if (current?.dirty) {
             // A change that waits is kept: sending it makes a copy.
-            if (latest()) this.bases.set(id, current.base);
+            if (latest()) this.show(current);
             return { doc: current.doc, offline: false, dirty: true };
           }
           if (latest()) await this.cache.delete(id);
@@ -209,22 +280,38 @@ export class SyncEngine {
         });
       }
       if (isUnreachable(e) && entry) {
-        if (latest()) this.bases.set(id, entry.base);
-        return { doc: entry.doc, offline: true, dirty: false };
+        return this.exclusive(id, (current) => {
+          // Another tab may have written while the server was asked.
+          const kept = current ?? entry;
+          if (latest()) this.show(kept);
+          return Promise.resolve({ doc: kept.doc, offline: !kept.dirty, dirty: kept.dirty });
+        });
       }
       throw e;
     }
   }
 
+  /** Send the change of this tab that waits. */
   push(id: string): Promise<PushResult> {
-    return this.queue(this.pushes, id, async () => {
+    return this.pushes(id, async () => {
       // Whoever still pushes the old id has not heard that the document became a copy.
       const earlier = this.conflicts.get(id);
-      if (earlier) return earlier;
-      const result = await this.pushNow(id);
-      if (result.kind === 'conflict' || result.kind === 'error') this.unreported.push(result);
-      return result;
+      if (earlier) {
+        // Made without a request (another tab's change was in the way), it is not sent yet.
+        await this.push(earlier.id);
+        return earlier;
+      }
+      return this.reported(await this.pushNow(id, false));
     });
+  }
+
+  private reported(result: PushResult): PushResult {
+    if (
+      (result.kind === 'conflict' || result.kind === 'error') &&
+      !this.unreported.includes(result)
+    )
+      this.unreported.push(result);
+    return result;
   }
 
   /** The theme of a document as this computer knows it (null: «Без темы» or nothing cached). */
@@ -239,7 +326,7 @@ export class SyncEngine {
    * Rejects (OfflineError, ApiError) when the server has the document and refused or was not reached.
    */
   setTheme(id: string, themeId: string | null): Promise<void> {
-    return this.queue(this.pushes, id, async () => {
+    return this.pushes(id, async () => {
       const { target, local } = await this.mutate(id, async (target, entry) => {
         if (!entry) return { target, local: false };
         const local = this.baseOf(target, entry) === null;
@@ -264,7 +351,12 @@ export class SyncEngine {
   async pushAll(): Promise<PushResult[]> {
     const results: PushResult[] = [];
     for (const entry of await this.cache.all()) {
-      if (entry.dirty) results.push(await this.push(entry.id));
+      if (!entry.dirty) continue;
+      // Whatever waits under this id, also a change another tab made after the document
+      // became a copy here.
+      results.push(
+        await this.pushes(entry.id, async () => this.reported(await this.pushNow(entry.id, true))),
+      );
     }
     return results;
   }
@@ -286,24 +378,28 @@ export class SyncEngine {
     this.unreported = this.unreported.filter((r) => r !== result);
   }
 
-  private async pushNow(id: string): Promise<PushResult> {
+  /** `any`: also a change this tab's editor has nothing to do with. */
+  private async pushNow(id: string, any: boolean): Promise<PushResult> {
     const entry = await this.cache.get(id);
     if (!entry?.dirty) return { kind: 'saved', pending: false };
-    const base = this.baseOf(id, entry);
+    // Another tab's change: that tab sends it (or the list page does), and hears of a conflict.
+    const view = this.views.get(id);
+    if (!any && view && view.chain !== entry.chain) return { kind: 'saved', pending: false };
     try {
+      // The revision the change was made from, whichever tab made it.
       const meta =
-        base === null
+        entry.base === null
           ? await this.api.createDocument(id, entry.doc, entry.themeId)
-          : await this.api.saveDocument(id, base, entry.doc);
-      return await this.confirmed(id, entry.doc, meta);
+          : await this.api.saveDocument(id, entry.base, entry.doc);
+      return await this.confirmed(entry, entry.doc, meta);
     } catch (e) {
       if (isUnreachable(e)) {
         // The request may have reached the server: remember what was sent.
-        await this.mutate(id, async (target, current) => {
-          if (!current) return;
+        await this.exclusive(id, async (current) => {
+          if (!current || !sameChain(current, entry)) return;
           const before = (current.sent ?? []).filter((d) => !same(d, entry.doc));
           const sent = [...before, entry.doc].slice(-SENT_KEPT);
-          await this.cache.put({ ...current, id: target, sent });
+          await this.cache.put({ ...current, sent });
         });
         return { kind: 'offline' };
       }
@@ -311,14 +407,14 @@ export class SyncEngine {
         const theirs = this.serverVersion(e);
         // The server has exactly what we are sending: the save had landed, its answer was lost.
         if (theirs && same(theirs.doc, entry.doc))
-          return await this.confirmed(id, entry.doc, theirs.meta);
+          return await this.confirmed(entry, entry.doc, theirs.meta);
         // The server has what we sent before the latest change: also our own save. Go on from it.
         const ours = theirs && entry.sent?.find((d) => same(theirs.doc, d));
         if (theirs && ours) {
-          await this.confirmed(id, ours, theirs.meta);
-          return this.pushNow(id);
+          await this.confirmed(entry, ours, theirs.meta);
+          return this.pushNow(id, any);
         }
-        return await this.keepAsCopy(id, entry);
+        return await this.keepAsCopy(entry);
       }
       return { kind: 'error', id, error: e };
     }
@@ -335,52 +431,99 @@ export class SyncEngine {
     }
   }
 
-  /** The server took `sent` as `meta.revision`. Changes made meanwhile stay queued on top of it. */
-  private confirmed(id: string, sent: Doc, meta: DocMeta): Promise<PushResult> {
-    return this.mutate(id, async (target, current) => {
-      this.bases.set(target, meta.revision);
-      const doc = current?.doc ?? sent;
-      const pending = !same(doc, sent);
-      await this.cache.put({
-        id: target,
-        doc,
+  /**
+   * The server took `sent` as `meta.revision`; `entry` is what the cache had then. Changes made
+   * meanwhile stay queued on top of it.
+   */
+  private confirmed(entry: CacheEntry, sent: Doc, meta: DocMeta): Promise<PushResult> {
+    const { id } = entry;
+    return this.exclusive(id, async (current) => {
+      const view = this.views.get(id);
+      // The editor shows exactly what was sent, whoever has written to the cache since.
+      if (view && view.version === entry.version && sent === entry.doc)
+        this.views.set(id, { ...view, base: meta.revision });
+      // Another tab has sent this change as well and its answer came first (or it was moved to
+      // a copy, or deleted): what the cache has now is not for this answer to change.
+      if (!current || !sameChain(current, entry) || current.base !== entry.base)
+        return { kind: 'saved', pending: current?.dirty === true && this.shows(current) };
+      const pending = !same(current.doc, sent);
+      const next: CacheEntry = {
+        id,
+        doc: current.doc,
         meta,
         base: meta.revision,
         themeId: meta.themeId,
         dirty: pending,
-      });
+        version: current.version,
+        ...(pending ? { chain: current.chain } : {}),
+      };
+      await this.cache.put(next);
+      if (this.shows(current)) this.show(next);
       return { kind: 'saved', pending };
     });
   }
 
-  private async keepAsCopy(from: string, entry: CacheEntry): Promise<PushResult> {
+  /** Does the editor of this tab show this very entry? */
+  private shows(entry: CacheEntry): boolean {
+    const view = this.views.get(entry.id);
+    return view !== undefined && view.version === entry.version;
+  }
+
+  /** A copy of `entry` in the cache, not sent yet. */
+  private async putCopy(from: string, entry: CacheEntry): Promise<[Conflict, CacheEntry]> {
     const id = this.opts.newId();
-    const conflict = await this.mutate(from, async (target, current) => {
-      const latest = current ?? entry;
-      const copyTitle = this.opts.copyTitle(
-        latest.doc.title,
-        (this.opts.now ?? (() => new Date()))(),
-      );
-      this.bases.set(id, null);
-      await this.cache.put({
-        id,
-        doc: { ...latest.doc, title: copyTitle },
-        meta: null,
-        base: null,
-        themeId: latest.meta?.themeId ?? latest.themeId,
-        dirty: true,
-      });
-      await this.cache.delete(target);
-      // From here on, changes addressed to the old document go into the copy.
-      // Recorded here and not after the copy is sent: the original may be opened again by then.
-      const result = { kind: 'conflict', from: target, id, title: copyTitle } as const;
-      this.moved.set(target, id);
-      this.conflicts.set(target, result);
-      this.bases.delete(target);
-      return result;
+    const title = this.opts.copyTitle(entry.doc.title, (this.opts.now ?? (() => new Date()))());
+    const copy: CacheEntry = {
+      id,
+      doc: { ...entry.doc, title },
+      meta: null,
+      base: null,
+      themeId: entry.meta?.themeId ?? entry.themeId,
+      dirty: true,
+      version: nanoid(),
+      chain: nanoid(),
+    };
+    await this.cache.put(copy);
+    return [{ kind: 'conflict', from, id, title }, copy];
+  }
+
+  /**
+   * The editor of this tab goes on in the copy: from here on, the changes it addresses to the
+   * old document go there. Recorded under the lock on the document and not after the copy is
+   * sent: the original may be opened again by then.
+   */
+  private follow(conflict: Conflict, was: string, view: View): void {
+    const { from, id, title } = conflict;
+    this.moved.set(from, { id, was, title });
+    this.conflicts.set(from, conflict);
+    this.views.delete(from);
+    this.views.set(id, view);
+  }
+
+  private async keepAsCopy(entry: CacheEntry): Promise<PushResult> {
+    const from = entry.id;
+    const { made, told } = await this.exclusive(from, async (current) => {
+      const view = this.views.get(from);
+      // Changes made since go along, and the original leaves the cache. Not so when another tab
+      // has settled `entry` and the cache now has something else.
+      const goes = current?.dirty && (sameChain(current, entry) || this.shows(current));
+      const latest = goes ? current : entry;
+      const [made, copy] = await this.putCopy(from, latest);
+      // The editor has gone on in a copy of its own change while this one was on its way: this
+      // is another tab's, the editor must not get into it. The list tells about it.
+      const earlier = this.conflicts.get(from);
+      if (!earlier) {
+        // The editor may show less than the copy has (another tab went on from its change):
+        // then its next change must not replace the copy.
+        const behind = view !== undefined && view.version !== latest.version;
+        this.follow(made, latest.doc.title, behind ? { ...view, base: null } : viewOf(copy));
+      }
+      if (goes) await this.cache.delete(from);
+      return { made, told: earlier ?? made };
     });
+    if (told !== made) this.reported(made);
     // Best effort: without a connection the copy waits in the cache like any new document.
-    await this.push(id);
-    return conflict;
+    await this.pushes(made.id, async () => this.reported(await this.pushNow(made.id, true)));
+    return told;
   }
 }
