@@ -8,6 +8,7 @@ import '../src/ui/editor/debug-hook.ts';
 import {
   createOnServer,
   docId,
+  expectFocusKept,
   getDoc,
   open,
   openDoc,
@@ -591,6 +592,7 @@ test('conflict, «Заменить моим вариантом»: the server tak
   await page.keyboard.press('Escape');
   await page.keyboard.press('KeyW');
   await expect(page.getByTestId('conflict-notice')).toBeVisible();
+  await expectFocusKept(page, page.getByTestId('conflict-notice'));
 
   await page.getByTestId('conflict-mine').click();
   await expect(page.getByTestId('conflict-notice')).toHaveCount(0);

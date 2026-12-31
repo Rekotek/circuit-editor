@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { SECTIONS } from '../src/catalog/index.ts';
 import type { Doc } from '../src/model/document.ts';
@@ -162,4 +162,26 @@ export async function exportBytes(page: Page, testId: string): Promise<Uint8Arra
     page.getByTestId(testId).click(),
   ]);
   return new Uint8Array(readFileSync(await download.path()));
+}
+
+/**
+ * Tab and Shift+Tab never put the focus on something outside the window. The focus may leave
+ * the page (the browser's own buttons): the body has it then.
+ */
+export async function expectFocusKept(page: Page, window: Locator): Promise<void> {
+  // Safari's Tab skips buttons; with Option it goes over all of them.
+  const alt = page.context().browser()?.browserType().name() === 'webkit' ? 'Alt+' : '';
+  let inside = 0;
+  for (const key of [...Array<string>(12).fill('Tab'), ...Array<string>(12).fill('Shift+Tab')]) {
+    await page.keyboard.press(`${alt}${key}`);
+    const at = await window.evaluate((el) => {
+      const now = document.activeElement;
+      if (now === null || now === document.body) return 'page';
+      return el.contains(now) ? 'window' : now.outerHTML.slice(0, 120);
+    });
+    expect(['page', 'window']).toContain(at);
+    if (at === 'window') inside++;
+  }
+  // Not a page where Tab does nothing at all.
+  expect(inside).toBeGreaterThan(5);
 }

@@ -17,7 +17,7 @@ let closeOpen: (() => void) | null = null;
 
 /**
  * Closes the menu and puts the focus on its button: a dialog the item opens gives the focus
- * back there when it closes (`useFocusReturn`).
+ * back there when it closes (`useModal`).
  */
 const MenuContext = createContext<() => void>(() => {});
 
